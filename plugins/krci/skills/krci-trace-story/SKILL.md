@@ -2,7 +2,7 @@
 name: krci-trace-story
 description: The implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it. Use when asked about the status or progress of a story or ticket key, which version contains it, or its deployment. Not for why an environment itself is unhealthy or empty, which `krci-debug-environment` covers.
 license: Apache-2.0
-compatibility: Requires the krci CLI v0.20.0 or later with a portal session, and git with read access to the project repositories. A tracker integration is optional. Written against KubeRocketCI 3.15.
+compatibility: Requires the krci CLI v0.21.0 or later with a portal session on KubeRocketCI 3.17 or later, and git with read access to the project repositories. A tracker integration is optional. Written against KubeRocketCI 3.17.
 metadata:
   access: read-only
   roles: ba, po, pm, dev, qa
@@ -31,7 +31,7 @@ Platform vocabulary and the safety contract come from `krci-overview`. Run its p
 4. Merged: the commit is reachable from the default branch — `git branch -r --contains <sha>`, or `git merge-base --is-ancestor <sha> origin/<default>`.
 5. First version: `git tag --contains <sha> --sort=creatordate`, the oldest match. Map the tag to the version with the versioning table in `krci-overview`'s vocabulary reference, section "Delivery contract of an application repository": semver strips the `build/` prefix, default versioning uses the tag (`<branch>-<timestamp>`) as the version. No tag means no successful build.
 6. Environments: `krci project deployments <project> -o json`, read `env`, `version`, `status`, `sync`, `operation` per row. Resolve the deployed version to a tag, `build/<version>` first, then `<version>`, and test `git merge-base --is-ancestor <sha> <tag>`: a later version that passes counts, one from a branch that never merged the commit does not, whatever its timestamp. `version` `"NaN"` means the environment never deployed. A failed `operation` or an unhealthy `status` means the version is not confirmed running, even when it passes the ancestry test.
-7. Merged but no tag anywhere: `krci pipelinerun list --project <project> --type build -o json`, and find the run whose `commitSha` is the merge commit or whose `prNumber` is the merge request; with the merge request number known, `--pr <number>` applies that filter for you. `--branch` matches the run's own source branch, not the branch the merge lands on, so `--branch <default>` misses a build the merge itself started. A failed match: `krci pipelinerun get <run> --reason`.
+7. Merged but no tag anywhere: `krci pipelinerun list --project <project> --type build -o json`, and find the run whose `commitSha` is the merge commit or whose `changeNumber` is the merge request; with the merge request number known, `--pr <number>` (it needs `--project`) applies that filter for you, and with only the branch of the change known, `--source-branch <branch>` selects the runs of the changes that come from it. Match by `commitSha`, not by taking the newest run. A page holds at most 10 runs, and can hold fewer: follow `nextCursor` with `--cursor` until the match appears or `nextCursor` is `null`. Report "no build ran" only after the last page: the merge then started no run, which points at the webhook or the trigger, not at the build, see `krci-overview`'s ownership reference, section "Handoff map". A match that failed explains the missing tag and is worth escalating: `krci pipelinerun get <run> -o json`, and read `failureCause`.
 
 ## Output
 
@@ -69,7 +69,7 @@ payments
 
 - Inventing a mechanism that writes the version back to the tracker. The story key in a commit title is the only link; `krci-overview` covers why.
 - Comparing version strings or semver order instead of Git ancestry. A higher-looking version can come from a branch that never merged the commit.
-- Filtering `krci pipelinerun list` by `--branch <default> --type build` to find a merge's build. `--branch` is the run's source branch, not the branch the merge landed on.
+- Taking the newest `--type build` run as the build of the merge without comparing its `commitSha` with the merge commit.
 - Enumerating projects with kubectl, or guessing one project name, instead of `krci project list`.
 - Counting a `"NaN"` placeholder version, or a version with a failed `operation` or unhealthy `status`, as deployed.
 
