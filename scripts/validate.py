@@ -53,10 +53,12 @@ LINK_RE = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 _FLAGS = r"(?:-{1,2}[\w.-]+(?:=\S+)?\s+(?:(?!-)\S+\s+)?)*"
 # A preview or help request on the same line changes nothing.
 _NO_PREVIEW = r"(?![^\n]*\s(?:--dry-run|--help|-h)(?:[=\s]|$))"
+# For a command with no preview, only a help request changes nothing.
+_NO_HELP = r"(?![^\n]*\s(?:--help|-h)(?:[=\s]|$))"
 
 
-def _command(tool: str, *words: str) -> str:
-    return r"\b" + tool + "".join(r"\s+" + _FLAGS + word for word in words) + r"\b" + _NO_PREVIEW
+def _command(tool: str, *words: str, exempt: str = _NO_PREVIEW) -> str:
+    return r"\b" + tool + "".join(r"\s+" + _FLAGS + word for word in words) + r"\b" + exempt
 
 
 # Commands that change state outside the working tree. Checked in fenced blocks and scripts of read-only skills.
@@ -65,6 +67,7 @@ MUTATING = [
     _command("kubectl", "rollout", r"(?:restart|undo|pause|resume)"),
     _command("kubectl", "certificate", r"(?:approve|deny)"),
     _command("krci", r"(?:pipelinerun|run)", "start"),
+    _command("krci", r"(?:pipelinerun|run)", "stop", exempt=_NO_HELP),
     _command("krci", r"(?:project|proj)", "build"),
     _command("tkn", r"\S+", r"(?:start|delete|cancel)"),
     _command("helm", r"(?:install|upgrade|rollback|uninstall|delete)"),

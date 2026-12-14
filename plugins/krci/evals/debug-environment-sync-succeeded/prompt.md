@@ -5,7 +5,7 @@ max_turns: 6
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-I am a developer on a KubeRocketCI platform. My merge to project `shop-api` was built an hour ago, and the platform deployed it automatically to environment `dev` of deployment `shop`. `krci env get shop dev -o json` now shows this for the project:
+I am a developer on a KubeRocketCI platform. My merge to project `shop-api` was built an hour ago, and the platform deployed it automatically to environment `dev` of deployment `shop`. `krci env projects shop dev -o json` now shows this entry of `data.projects` for the project:
 
 ```json
 {

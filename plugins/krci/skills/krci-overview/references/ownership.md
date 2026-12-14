@@ -17,7 +17,7 @@ Operators on the platform do not call each other. Each one reconciles its own re
 
 ## Reading Argo CD Application state
 
-Values are as `krci env get` prints them: health and sync in lowercase, condition types and operation phases as Argo CD writes them.
+Values are as `krci env projects` prints them: health and sync in lowercase, condition types and operation phases as Argo CD writes them.
 
 | State | Meaning | Usual owner |
 |---|---|---|
@@ -43,9 +43,9 @@ Start the answer with this block, the `Owner` line first, also when the user sug
 
 ## Escalation bundle
 
-When the owner is not the user, give them something they can forward as is, in the same answer. A fact you have not read yet is a placeholder with the command that reads it, for example `<cluster: infrastructure.cluster of krci env get billing dev>`:
+When the owner is not the user, give them something they can forward as is, in the same answer. A fact you have not read yet is a placeholder with the command that reads it, for example `<cluster: cluster of krci env get billing dev>`:
 
-- project, deployment, and environment names, plus the target cluster by its registered name: `infrastructure.cluster` of `krci env get`, or `Stage.spec.clusterName`. An API server address alone does not identify it,
+- project, deployment, and environment names, plus the target cluster by its registered name: `cluster` of `krci env get`, or `Stage.spec.clusterName`. An API server address alone does not identify it,
 - the exact error or condition text, unedited,
 - when it started and the last version that worked,
 - the commands already run, so nobody repeats them,

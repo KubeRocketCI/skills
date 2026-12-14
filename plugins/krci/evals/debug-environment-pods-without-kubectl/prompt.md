@@ -9,29 +9,39 @@ I am a QA engineer on a KubeRocketCI platform. I have a portal login and the krc
 
 ```json
 {
+  "name": "qa",
   "deployment": "shop",
-  "env": "qa",
+  "cluster": "in-cluster",
+  "namespace": "krci-shop-qa",
+  "triggerType": "Manual",
   "status": "created",
-  "infrastructure": {
-    "cluster": "in-cluster",
-    "namespace": "krci-shop-qa",
-    "triggerType": "Manual"
-  },
-  "projects": [
-    {
-      "name": "cart-api",
-      "status": "degraded",
-      "sync": "synced",
-      "version": "1.4.2",
-      "conditions": [],
-      "operation": {
-        "phase": "Succeeded",
-        "message": "successfully synced (all tasks run)",
-        "startedAt": "2026-11-03T07:58:12Z",
-        "finishedAt": "2026-11-03T07:58:14Z"
+  "message": null,
+  "available": true
+}
+```
+
+and `krci env projects shop qa -o json` shows this:
+
+```json
+{
+  "schemaVersion": "1",
+  "data": {
+    "projects": [
+      {
+        "name": "cart-api",
+        "status": "degraded",
+        "sync": "synced",
+        "version": "1.4.2",
+        "conditions": [],
+        "operation": {
+          "phase": "Succeeded",
+          "message": "successfully synced (all tasks run)",
+          "startedAt": "2026-11-03T07:58:12Z",
+          "finishedAt": "2026-11-03T07:58:14Z"
+        }
       }
-    }
-  ]
+    ]
+  }
 }
 ```
 
