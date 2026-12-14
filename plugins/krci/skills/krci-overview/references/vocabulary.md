@@ -7,7 +7,7 @@ The portal and the krci CLI use delivery terms. The cluster stores custom resour
 | Portal and CLI | Custom resource | API group | Notes |
 |---|---|---|---|
 | Project | `Codebase` | `v2.edp.epam.com` | `spec.type` is `application`, `library`, `autotest`, `infrastructure`, or `system` (the GitOps repository). The CRD has no enum, the portal sets the value. |
-| Branch | `CodebaseBranch` | `v2.edp.epam.com` | The resource name is derived from the branch name, and branches created in the portal get a random suffix. Select by label instead of building the name. |
+| Branch | `CodebaseBranch` | `v2.edp.epam.com` | The resource name is derived from the branch name, and branches created in the portal get a random suffix. krci names a branch by its Git branch name: `krci branch get <project> <branch>`. With kubectl, select by label instead of building the name. |
 | Image versions | `CodebaseImageStream` | `v2.edp.epam.com` | One per branch. `spec.tags[]` grows with every successful build. |
 | Deployment, deployment flow | `CDPipeline` | `v2.edp.epam.com` | `spec.applications` lists the projects it delivers. |
 | Environment | `Stage` | `v2.edp.epam.com` | Named `<deployment>-<environment>`. `spec.order` defines the promotion sequence. |
@@ -46,7 +46,7 @@ The portal and the krci CLI use delivery terms. The cluster stores custom resour
 | Argo CD Application | `status.health.status`, `status.sync.status`, `status.conditions[]`, `status.operationState` |
 | PipelineRun, TaskRun | `status.conditions[0]`, then the failed step in `status.steps[]` |
 
-The two spellings of the detailed message field are both correct. They differ by resource kind.
+The two spellings of the detailed message field are both correct. They differ by resource kind. krci shows the status and this message as `status` and `message` of `krci project get`, `krci branch get`, `krci deployment get`, and `krci env get`.
 
 ## Environments
 

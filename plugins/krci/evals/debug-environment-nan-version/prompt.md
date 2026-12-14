@@ -5,7 +5,7 @@ max_turns: 6
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-I am a QA engineer on a KubeRocketCI platform. Our DevOps engineer added environment `qa` to deployment `shop` yesterday. I want to start testing, but `krci env get shop qa -o json` shows this for our only project:
+I am a QA engineer on a KubeRocketCI platform. Our DevOps engineer added environment `qa` to deployment `shop` yesterday. I want to start testing, but `krci env projects shop qa -o json` shows this entry of `data.projects` for our only project:
 
 ```json
 {
