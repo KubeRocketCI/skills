@@ -35,7 +35,7 @@ krci auth login --portal-url https://<your-portal>
 
 ## Use
 
-Just ask. There is no command to type and no agent to pick: the agent reads the short description of every skill, notices that your request is about KubeRocketCI, and loads the matching skill by itself.
+Just ask. For the model-invoked skills there is no command to type and no agent to pick: the agent reads the short description of every skill, notices that your request is about KubeRocketCI, and loads the matching skill by itself.
 
 ```text
 Which version of orders contains story SHOP-142, and is it in prod yet?
@@ -44,7 +44,7 @@ Did the autotest quality gate pass in qa of my-deployment?
 Environment qa of my-deployment is unhealthy. Is that mine to fix?
 ```
 
-To get the flow that fits a situation, type `/krci-ask` and the situation, for example `/krci-ask build my Branch`. This router starts only when you type it. Where the host namespaces plugin skills, type `/krci:krci-ask`.
+To get the flow that fits a situation, type `/krci-ask` and the situation, for example `/krci-ask build my Branch`. Claude Code and Copilot CLI start this router only when you type it; Codex and Gemini CLI do not read `disable-model-invocation`, and the model can start it there. Where the host namespaces plugin skills, type `/krci:krci-ask`.
 
 ## How it works
 
@@ -68,7 +68,7 @@ Only the descriptions stay in the agent's context. A skill body loads when a req
 - **It acts as you.** Every call uses your session and your permissions. When access is denied, the agent reports which role has it and stops.
 - **It reads by default.** Before anything that changes state outside your working tree, such as starting a build, pushing, or updating a ticket, it shows the exact action and the target, and waits for your confirmation. Urgency does not count as confirmation.
 - **It never prints secret values.** It checks that a secret exists and which keys it has.
-- **The krci CLI comes first.** It reads the run history from Tekton Results, as the portal does, and it sees environments on remote clusters. kubectl fills the gaps.
+- **Platform tools come first.** The `krci_*` tools of the MCP server, when your agent has them connected, then the krci CLI. The CLI reads the run history from Tekton Results, as the portal does, and it sees environments on remote clusters. kubectl fills the gaps.
 - **Every diagnosis starts with an owner**: application team, platform team, or an external system, then the evidence and what to hand over when the fix is not yours.
 - **The login is yours to do.** `krci auth login` opens a browser, an agent cannot complete it. Headless setups use environment variables, see the tooling reference of `krci-overview`.
 
@@ -79,7 +79,7 @@ Grouped by delivery stage. [docs/skill-map.md](docs/skill-map.md) shows the plan
 | Stage | Skill | Roles | Access | What it is for |
 |---|---|---|---|---|
 | all | [`krci-overview`](plugins/krci/skills/krci-overview/SKILL.md) | all | read-only | Foundation and router for every other skill: delivery lifecycle, roles, platform vocabulary, which tool answers which question, session preflight, the safety contract, the ownership verdict. |
-| all | [`krci-ask`](plugins/krci/skills/krci-ask/SKILL.md) | dev | mutating | Type `/krci-ask` and a situation, for example "build my Branch". It names the main flow from change to deploy and the flow that fits, with the `krci_*` MCP tool or the `krci` command of each step. Started by you only. |
+| all | [`krci-ask`](plugins/krci/skills/krci-ask/SKILL.md) | dev | mutating | Type `/krci-ask` and a situation, for example "build my Branch". It names the main flow from change to deploy and the flow that fits, with the `krci_*` MCP tool or the `krci` command of each step. Claude Code and Copilot CLI start it only when you type it. |
 | plan | [`krci-trace-story`](plugins/krci/skills/krci-trace-story/SKILL.md) | ba, po, pm, dev, qa | read-only | The implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it. |
 | operate | [`krci-debug-environment`](plugins/krci/skills/krci-debug-environment/SKILL.md) | dev, qa, devops | read-only | Why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix. |
 

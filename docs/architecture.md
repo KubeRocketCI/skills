@@ -79,7 +79,7 @@ Every installed, model-invoked skill keeps its name and description in the agent
 
 - A description is at most 400 characters, that of `krci-overview` at most 1024. "Use when … Not for …" fits.
 - `validate.py` prints the description characters per plugin. `claude plugin details <plugin>@kuberocketci-skills` shows the projected tokens.
-- A long procedure that is only ever started on purpose sets `disable-model-invocation: true`. Its description then stays out of the context until the user types its name, and no other skill can start it.
+- A long procedure that is only ever started on purpose sets `disable-model-invocation: true`. On a host that reads the key, its description then stays out of the context until the user types its name, and no other skill can start it.
 
 ## How a request finds a skill
 
@@ -124,7 +124,7 @@ flowchart LR
     evals --> ci
 ```
 
-`krci-ask` is the second router. It never matches a request: the user types `/krci-ask` and a situation, and the skill names the flow that fits, with the tool of each step. See [ADR 0001](adr/0001-router-skills.md).
+`krci-ask` is the second router. The user types `/krci-ask` and a situation, and the skill names the flow that fits, with the tool of each step. Claude Code and Copilot CLI read `disable-model-invocation` and never match a request to it; Codex and Gemini CLI do not read it, and VS Code Copilot and Cursor are not confirmed, so the model can start it there. See [ADR 0001](adr/0001-router-skills.md).
 
 Routing quality is decided by two things the contract fixes: one skill per user intent, split by verb and never by resource kind, and a description that says when to use the skill and which sibling takes the neighboring intent.
 
@@ -165,6 +165,7 @@ flowchart LR
 ```
 
 The KubeRocketCI MCP server, [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), serves the `krci_*` tools from the KubeRocketCI API with the token of the user, and needs no shell. It is optional and the user connects it in the host: no plugin of this repository declares an MCP server. A skill that names a `krci_*` tool names the `krci` command for the same step, reads the description of the tool before it names it, and checks every tool name and input against the server.
+
 Skill bodies name actions and platform tools: `krci`, the `krci_*` MCP tools, `kubectl`, and `git`. They never name a host's own tools, so the same text works everywhere. A ticket tracker is reached through the agent's own integration, and the skill names the action, such as reading the ticket.
 
 ## Safety gate
