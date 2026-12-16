@@ -1,0 +1,1 @@
+{"reason":"api_version_mismatch","message":"The KubeRocketCI API has the contract version 4.0.0 and the MCP server has 3.0.0. Update the MCP server."}

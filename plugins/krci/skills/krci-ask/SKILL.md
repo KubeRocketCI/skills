@@ -26,13 +26,13 @@ Platform vocabulary, preflight, and the safety contract come from `krci-overview
 
 ## Choose the path
 
-1. The `krci_*` tools are in the session: the MCP path. Use the tool of every step that has one. A host can prefix the tool names. A step with `none` in the MCP column uses the `krci` command.
-2. No `krci_*` tool: the CLI path. Run the preflight of `krci-overview` before the first `krci` command.
+1. The `krci_*` tools are in the session: the MCP path. Use the tool of every step that has one. A host can prefix the tool names. A step with `none` in the MCP column uses the `krci` command. With no `krci` installed, say so for that step and give the install link of rule 3.
+2. No `krci_*` tool: the CLI path. Run the preflight of `krci-overview` before the first `krci` command. This skill needs `krci` v0.24.0 or later: with `krci version` below it, ask the developer to update `krci` first.
 3. Neither is available: say so, give the way to connect, and stop. Do not reach the same data with kubectl.
    - MCP server: the README of [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), or the dialog "Connect an AI assistant" of the Portal. The token comes from the dialog button "Copy Token", into `KRCI_TOKEN` of the shell that starts the host. Never ask for a token in the chat.
    - CLI: [install krci](https://docs.kuberocketci.io/docs/operator-guide/advanced-installation/krci-cli), then the user runs `krci auth login --portal-url <portal-url>`.
 
-An MCP error with the reason `unauthenticated` is an expired token: Copy Token, set `KRCI_TOKEN`, restart the host. `api_version_mismatch` is a Portal below API contract 3.0.0: report it.
+An MCP error with the reason `unauthenticated` is an expired token: Copy Token, set `KRCI_TOKEN`, restart the host. `api_version_mismatch`: the message names the action. Give it to the developer: update the Portal when its API contract is older than 3.0.0 or has no version, update the MCP server when the Portal's major version is newer.
 
 ## Main flow
 
