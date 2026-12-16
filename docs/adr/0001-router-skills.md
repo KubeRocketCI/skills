@@ -10,7 +10,7 @@ A task skill answers one user intent and is named `krci-<verb>-<object>`. A rout
 
 - A router skill is the one exception to "one skill per user intent" and to the name form `krci-` plus verb and object.
 - A router still starts with `krci-`, and its name equals its directory.
-- The routers are `krci-overview` and `krci-ask`. A new router needs a new ADR.
+- The routers are `krci-overview` and `krci-ask`.
 - `krci-ask` sets `disable-model-invocation: true`. It names flows and holds no procedure of a task skill; it points to the task skill and reads its SKILL.md before it names it.
 
 ## Consequences

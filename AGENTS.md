@@ -42,8 +42,8 @@ claude plugin eval plugins/krci --no-publish --case '<case>*' --runs 3
 - Skill frontmatter uses only the six Agent Skills fields: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`, plus `disable-model-invocation` for procedures that only the user starts.
 - `metadata` carries `access` (`read-only` or `mutating`), `roles` (`ba`, `po`, `pm`, `dev`, `qa`, `devops`, or `all`), and `stage` (`plan`, `code`, `build`, `test`, `deploy`, `operate`, or `all`).
 - `mutating` means changing state outside the working tree: the cluster, the portal, a Git remote, or the ticket tracker. A skill that only writes files in the working tree is `read-only`.
-- Skill names start with `krci-` and equal their directory name: hosts that install without the plugin namespace put all skills into one folder. After the prefix, a task skill name reads `<verb>-<object>`, one skill per user intent. The router `krci-overview` is the exception.
-- A description says when to use the skill and which sibling takes the neighboring intent, in at most 400 characters (the router 1024). It does not summarize the procedure.
+- Skill names start with `krci-` and equal their directory name: hosts that install without the plugin namespace put all skills into one folder. After the prefix, a task skill name reads `<verb>-<object>`, one skill per user intent. The routers `krci-overview` and `krci-ask` are the exception ([ADR 0001](docs/adr/0001-router-skills.md)).
+- A description says when to use the skill and which sibling takes the neighboring intent, in at most 400 characters (`krci-overview` 1024). It does not summarize the procedure.
 - A task skill names `krci-overview` for vocabulary, preflight, and the safety contract instead of restating them.
 - A read-only skill has no state-changing command in a fenced block or a script. No skill prints secret values.
 - Skill bodies name actions and platform tools (`krci`, the `krci_*` MCP tools of `krci-mcp-server`, `kubectl`, `git`), never a host's own tools. Check every `krci_*` tool name and input against `krci-mcp-server`, and read the tool description before you name the tool. No plugin declares an MCP server.

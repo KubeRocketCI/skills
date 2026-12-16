@@ -77,7 +77,7 @@ Installing `krci` gives the agent every skill, so it can move through the lifecy
 
 Every installed, model-invoked skill keeps its name and description in the agent's context in every session. Bodies load only when a request matches.
 
-- A task skill description is at most 400 characters, the router at most 1024. "Use when … Not for …" fits.
+- A description is at most 400 characters, that of `krci-overview` at most 1024. "Use when … Not for …" fits.
 - `validate.py` prints the description characters per plugin. `claude plugin details <plugin>@kuberocketci-skills` shows the projected tokens.
 - A long procedure that is only ever started on purpose sets `disable-model-invocation: true`. Its description then stays out of the context until the user types its name, and no other skill can start it.
 
@@ -164,8 +164,7 @@ flowchart LR
     t2 -->|"answer is in Git"| t3["3. Git provider<br/>pull requests, release tags,<br/>GitOps values"]
 ```
 
-The KubeRocketCI MCP server, [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), serves the `krci_*` tools from the KubeRocketCI API with the token of the user, and needs no shell. It is optional and the user connects it in the host: no plugin of this repository declares an MCP server. A skill that names a `krci_*` tool names the `krci` command for the same step, reads the description of the tool before it names it, and checks every tool name and input against the server. Only `krci-ask` names `krci_*` tools; task skills stay on the CLI.
-
+The KubeRocketCI MCP server, [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), serves the `krci_*` tools from the KubeRocketCI API with the token of the user, and needs no shell. It is optional and the user connects it in the host: no plugin of this repository declares an MCP server. A skill that names a `krci_*` tool names the `krci` command for the same step, reads the description of the tool before it names it, and checks every tool name and input against the server.
 Skill bodies name actions and platform tools: `krci`, the `krci_*` MCP tools, `kubectl`, and `git`. They never name a host's own tools, so the same text works everywhere. A ticket tracker is reached through the agent's own integration, and the skill names the action, such as reading the ticket.
 
 ## Safety gate
@@ -195,7 +194,7 @@ Two more rules complete the gate: secret values never appear in output, and work
 | Frontmatter has only the six Agent Skills fields, plus `disable-model-invocation` | Other keys break uploads to other hosts. `disable-model-invocation` is ignored where it is unknown | `validate.py` |
 | `name` equals the directory and starts with `krci-` | Hosts that install skills without the plugin namespace put every skill into one folder. The prefix keeps names unique there and says KubeRocketCI before the description is read | `validate.py` |
 | After the prefix, a task skill name reads `<verb>-<object>`, one skill per user intent; the routers `krci-overview` and `krci-ask` are the exception ([ADR 0001](adr/0001-router-skills.md)) | Skills split by intent, not by resource, keep their descriptions from overlapping | review |
-| `description` says when to use the skill, at most 400 characters (router 1024), no procedure summary | It is the routing surface and stays in every session. A host that finds the steps there may skip the body | `validate.py`, review |
+| `description` says when to use the skill, at most 400 characters (`krci-overview` 1024), no procedure summary | It is the routing surface and stays in every session. A host that finds the steps there may skip the body | `validate.py`, review |
 | `compatibility` names required tools, the krci version, and the platform version | The user learns what is missing before the skill fails | `validate.py` |
 | `metadata.access` is `read-only` or `mutating`: `mutating` changes state outside the working tree | Makes the safety level visible and lintable | `validate.py`, review |
 | `metadata.roles` and `metadata.stage` use the fixed values | Skills can be grouped, bundled, and found per role | `validate.py` |
