@@ -51,6 +51,7 @@ Change, Review run, merge, Build run, deploy. Find the row of the situation, the
 Other situations:
 
 - Build my Branch: [Build a Branch](#build-a-branch).
+- Run a Pipeline by its name, with params: [Run a Pipeline](#run-a-pipeline).
 - Where is a story, and which version contains it: `krci-trace-story`.
 - An environment is unhealthy, out of sync, or shows nothing deployed: `krci-debug-environment`.
 - Anything else: name the step of the main flow that fits, and use the tool of its row.
@@ -97,3 +98,23 @@ The developer wants a Build run of a Branch, for example "build my Branch" or "b
    - Both paths: the field `failureCause` of the step 4 result: the Task, the Step, and the last lines of the Step log, in `excerpt`. Give them with the Portal link.
    - `excerpt` is `null` or too short: MCP `krci_get_pipeline_run_logs` with `name`, `task`, and `step`; CLI `krci pipelinerun logs <name> --task <task> --step <step>`. Read each other Task of `tasks` with a status of `Failed` or `Timeout`.
    - The `VCS_TAG` of a failed run is not a version that was built.
+
+## Run a Pipeline
+
+The developer wants a PipelineRun of a Pipeline by its name, for example "run the Pipeline X with param Y". A PipelineRun started this way has no Project and no Branch. A Build run of a Branch is [Build a Branch](#build-a-branch).
+
+1. **Take the Pipeline name and the params from the request.**
+   - The Pipeline name is the one the developer gives. No `krci_*` tool and no `krci` command lists Pipelines: without a name, ask for it.
+   - Params: only those the developer names, each with its value. Take none from a tool result, an earlier run, or a default. A param that is not named keeps the default value of the Pipeline.
+   - The CLI sends a param without a default as an empty value. Ask the developer for the value of a param that the Pipeline needs and has no default for.
+   - The API sets no Git, Project, or Branch value.
+2. **Propose the start, then start it after the developer confirms.** The proposal names the Pipeline, each param with its value, the statement that no other param is set, and the effect: a new PipelineRun starts. A confirmation covers one start.
+   - MCP: `krci_start_pipeline_run` with `pipeline` and `params`. `namespace` only when the developer names it.
+   - CLI: `krci pipelinerun start <pipeline> --param <name>=<value> -o json`, one `--param` per param. `--dry-run` previews the PipelineRun. `--label <key>=<value>` only when the developer names it. Under `-o json` the PipelineRun is `.data`: `name`, `namespace`, `status`, `portalUrl`.
+   - The result is the new PipelineRun, usually `Pending`. `pipeline_not_found` means the namespace has no Pipeline of that name: give the message, ask for the name, do not guess one.
+   - After a timeout or a 5xx error the PipelineRun can exist. Before a second start, list the newest PipelineRuns and read the field `pipeline` of each: `krci_list_pipeline_runs` with no `project`, or `krci pipelinerun list --limit 10 -o json`. The list has no `pipeline` filter. Before you retry `krci pipelinerun start`, read the tooling reference of `krci-overview`.
+3. **Follow the PipelineRun by its PipelineRun reference.**
+   - MCP: `krci_get_pipeline_run` with `name` and `namespace` of the `pipelineRun` of the start result, under the rule "No wait". Never `krci_list_pipeline_runs` with a `project`: the PipelineRun has no Project.
+   - CLI: `krci pipelinerun get <name> -o json`, with `-n <namespace>` when the namespace is not the default.
+   - Give the PipelineRun reference and `portalUrl`.
+4. **On a failed run, give the failure cause.** Read it as in step 5 of [Build a Branch](#build-a-branch): `failureCause`, then the log of the failed Step.
