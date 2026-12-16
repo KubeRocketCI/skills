@@ -75,7 +75,7 @@ The MCP tools cannot wait. A PipelineRun with the status `Pending`, `Running`, o
 
 ## Follow a run
 
-A start returns the new PipelineRun, usually `Pending`: `name`, `namespace`, `status`, `portalUrl`. Under CLI `-o json` the start result is `.data`.
+A start returns the new PipelineRun, usually `Pending`, with `name`, `namespace`, `status`, and `portalUrl`: under `pipelineRun` in the MCP result, under `.data` in the CLI `-o json` result.
 
 - MCP: `krci_get_pipeline_run` with `name` and `namespace`, under the rule "No wait".
 - CLI: `krci pipelinerun get <name> -o json`.
@@ -135,16 +135,13 @@ The developer wants a PipelineRun of a Pipeline by its name, for example "run th
 
 1. **Take the Pipeline name and the params from the request.**
    - The Pipeline name is the one the developer gives. No `krci_*` tool and no `krci` command lists Pipelines: without a name, ask for it.
-   - Params: only those the developer names, each with its value. Take none from a tool result, an earlier run, or a default. A param that is not named keeps the default value of the Pipeline.
+   - Params: only those the developer names (see [Confirmation gate](#confirmation-gate)). A param that is not named keeps the default value of the Pipeline.
    - The CLI sends a param without a default as an empty value. Ask the developer for the value of a param that the Pipeline needs and has no default for.
    - The API sets no Git, Project, or Branch value.
-2. **Propose the start, then start it after the developer confirms.** The proposal names the Pipeline, each param with its value, the statement that no other param is set, and the effect: a new PipelineRun starts. A confirmation covers one start.
+2. **Propose the start, then start it after the developer confirms.** The proposal names the Pipeline, each param with its value, the statement that no other param is set, and the effect: a new PipelineRun starts.
    - MCP: `krci_start_pipeline_run` with `pipeline` and `params`. `namespace` only when the developer names it.
-   - CLI: `krci pipelinerun start <pipeline> --param <name>=<value> -o json`, one `--param` per param. `--dry-run` previews the PipelineRun. `--label <key>=<value>` only when the developer names it. Under `-o json` the PipelineRun is `.data`: `name`, `namespace`, `status`, `portalUrl`.
-   - The result is the new PipelineRun, usually `Pending`. `pipeline_not_found` means the namespace has no Pipeline of that name: give the message, ask for the name, do not guess one.
-   - After a timeout or a 5xx error the PipelineRun can exist. Before a second start, list the newest PipelineRuns and read the field `pipeline` of each: `krci_list_pipeline_runs` with no `project`, or `krci pipelinerun list --limit 10 -o json`. The list has no `pipeline` filter. Before you retry `krci pipelinerun start`, read the tooling reference of `krci-overview`.
-3. **Follow the PipelineRun by its PipelineRun reference.**
-   - MCP: `krci_get_pipeline_run` with `name` and `namespace` of the `pipelineRun` of the start result, under the rule "No wait". Never `krci_list_pipeline_runs` with a `project`: the PipelineRun has no Project.
-   - CLI: `krci pipelinerun get <name> -o json`, with `-n <namespace>` when the namespace is not the default.
-   - Give the PipelineRun reference and `portalUrl`.
-4. **On a failed run, give the failure cause.** Read it as in step 5 of [Build a Branch](#build-a-branch): `failureCause`, then the log of the failed Step.
+   - CLI: `krci pipelinerun start <pipeline> --param <name>=<value> -o json`, one `--param` per param. `--label <key>=<value>` only when the developer names it.
+   - `pipeline_not_found` means the namespace has no Pipeline of that name: give the message, ask for the name, do not guess one.
+   - Before a second start, list the newest PipelineRuns and read the field `pipeline` of each: `krci_list_pipeline_runs` with no `project`, or `krci pipelinerun list --limit 10 -o json`. The list has no `pipeline` filter. Before you retry `krci pipelinerun start`, read the tooling reference of `krci-overview`.
+3. **Follow the PipelineRun** (see [Follow a run](#follow-a-run)). Never `krci_list_pipeline_runs` with a `project`: the PipelineRun has no Project.
+4. **On a failed run, give the failure cause** (see [Read the failure cause](#read-the-failure-cause)).
