@@ -92,7 +92,7 @@ A status of `Failed` or `Timeout` is a failed run.
 - Both paths: the field `failureCause` of the result of "Follow a run": the Task, the Step, and the last lines of the Step log, in `excerpt`. CLI: `krci pipelinerun get <name> -o json | jq .failureCause`.
 - `step` is `null`: the Task failed before a Step ran, and `message` of that Task in `tasks` holds the cause.
 - `excerpt` is `null` or too short: read the log of the Step. MCP: `krci_get_pipeline_run_logs` with `name`, `task`, and `step`; `contains` selects the lines that hold a text, `lines` raises the line limit. CLI: `krci pipelinerun logs <name> --task <task> --step <step>`, with `--contains <text> --lines 1000` to search a longer log. A `state` other than `available` says why there is no text:
-  - `notReady`, reason `notArchivedYet`: the run history has no log yet. Read again after `retryAfterSeconds` under the rule "No wait", or give the PipelineRun reference and the Portal link and stop.
+  - `notReady`, reason `notArchivedYet`: the run history has no log yet; it can be read after `retryAfterSeconds`. Say so. When `excerpt` holds the cause, go on with it. Otherwise read again under the rule "No wait", or give the PipelineRun reference and the Portal link and stop.
   - `unavailable`: give `reason`. A later read does not help; do not read again.
   - `empty`, `noMatch`: say so.
   - Use `excerpt` for the cause meanwhile.
