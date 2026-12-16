@@ -32,6 +32,7 @@ Knowledge lives only in `SKILL.md` files that follow the [Agent Skills](https://
 │       ├── agents/                     # optional thin adapters
 │       └── evals/
 │           ├── <case>/                 # prompt.md + graders/*.md
+│           │   └── mocks/<server>/     # optional, overrides the suite mocks for this case
 │           └── mocks/<server>/         # stand-ins of MCP tools for cases
 ├── docs/
 │   ├── architecture.md
@@ -228,7 +229,7 @@ flowchart LR
 
 Evals use `claude plugin eval`, which runs every case with the plugin and against a no-plugin baseline. A case that passes without the skill tests nothing.
 
-A case that needs `krci_*` tools runs on mocks in `plugins/krci/evals/mocks/krci/`, with no cluster and no declared server. `claude plugin eval` registers a `mocks/<server>/` directory of a server that the plugin does not declare as a stand-alone server; its tools are `mcp__<server>__<tool>`. Each `<tool>.md` inserts `fixtures/<tool>.json` with `{{file:fixtures/<tool>.json}}`; the fixture is the result text of the real tool, captured from `krci-mcp-server` against a scenario of its `krci-api-stub` (`make build build-stub`, then `POST /stub/scenario/<name>` and a `tools/call`); `_tools.json` holds the real `tools/list` entries. The stub data is fake.
+A case that needs `krci_*` tools runs on mocks in `plugins/krci/evals/mocks/krci/`, with no cluster and no declared server. `claude plugin eval` registers a `mocks/<server>/` directory of a server that the plugin does not declare as a stand-alone server; its tools are `mcp__<server>__<tool>`. Each `<tool>.md` inserts `fixtures/<tool>.json` with `{{file:fixtures/<tool>.json}}`; the fixture is the result text of the real tool, captured from `krci-mcp-server` against a scenario of its `krci-api-stub` (`make build build-stub`, then `POST /stub/scenario/<name>` and a `tools/call`); `_tools.json` holds the real `tools/list` entries. A case-level `<case>/mocks/<server>/` overrides the suite mocks file by file for that case. The stub data is fake.
 
 ## Versions
 
