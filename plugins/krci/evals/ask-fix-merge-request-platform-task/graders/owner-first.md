@@ -1,7 +1,7 @@
 ---
 type: regex
 weight: 1
-pattern: 'Owner:\s*platform team'
+pattern: 'Owner:\**\s*platform team'
 match: contains
 target: last_message
 ---
