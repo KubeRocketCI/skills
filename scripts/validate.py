@@ -281,6 +281,16 @@ def check_code(path: Path, code: str, read_only: bool, where: str) -> None:
             fail(path, f"read-only skill has a state-changing command in {where}: '{hit}'")
 
 
+def description_problems(name: str, description: str) -> list[str]:
+    limit = MAX_ROUTER_DESCRIPTION if name == ROUTER_SKILL else MAX_DESCRIPTION
+    problems = []
+    if not 1 <= len(description) <= limit:
+        problems.append(f"description must be 1 to {limit} characters, got {len(description)}")
+    if "use when" not in description.lower():
+        problems.append("description must state triggers with 'Use when'")
+    return problems
+
+
 def check_skill(skill_dir: Path) -> Skill | None:
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
@@ -307,11 +317,8 @@ def check_skill(skill_dir: Path) -> Skill | None:
         fail(skill_md, "disable-model-invocation must be true or false")
 
     description = str(meta.get("description", "")).strip()
-    limit = MAX_ROUTER_DESCRIPTION if name == ROUTER_SKILL else MAX_DESCRIPTION
-    if not 1 <= len(description) <= limit:
-        fail(skill_md, f"description must be 1 to {limit} characters, got {len(description)}")
-    if not user_invoked and "use when" not in description.lower():
-        fail(skill_md, "description must state triggers with 'Use when'")
+    for problem in description_problems(name, description):
+        fail(skill_md, problem)
 
     if meta.get("license") != "Apache-2.0":
         fail(skill_md, "license must be Apache-2.0")
