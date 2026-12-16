@@ -2,7 +2,7 @@
 name: krci-trace-story
 description: The implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it. Use when asked about the status or progress of a story or ticket key, which version contains it, or its deployment. Not for why an environment itself is unhealthy or empty, which `krci-debug-environment` covers.
 license: Apache-2.0
-compatibility: Requires the krci CLI v0.22.0 or later with a portal session on KubeRocketCI 3.17 or later (portal API contract 2.6.0), on 3.15 and 3.16 for `krci project deployments` only, and git with read access to the project repositories. A tracker integration is optional. Written against KubeRocketCI 3.17.
+compatibility: Requires the krci CLI v0.24.0 or later with a portal session on KubeRocketCI 3.17 or later (portal API contract 3.x), on 3.15 and 3.16 for `krci project deployments` only, and git with read access to the project repositories. A tracker integration is optional. Written against KubeRocketCI 3.17.
 metadata:
   access: read-only
   roles: ba, po, pm, dev, qa
