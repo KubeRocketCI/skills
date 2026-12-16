@@ -78,7 +78,8 @@ The MCP tools cannot wait. A PipelineRun with the status `Pending`, `Running`, o
 
 A start returns the new PipelineRun, usually `Pending`, with `name`, `namespace`, `status`, and `portalUrl`: under `pipelineRun` in the MCP result, under `.data` in the CLI `-o json` result.
 
-- MCP: `krci_get_pipeline_run` with `name` and `namespace`, under the rule "No wait".
+- After a start, read the run once by its reference in the same answer, before you report. The start result is not the state of the run. Every later read follows the rule "No wait".
+- MCP: `krci_get_pipeline_run` with `name` and `namespace`.
 - CLI: `krci pipelinerun get <name> -n <namespace> -o json`.
 - Give the PipelineRun reference (`name` and `namespace`) and `portalUrl`.
 - A PipelineRun started from a Pipeline by its name has no Project and no Branch: read it by its PipelineRun reference, never with `krci_list_pipeline_runs` and a `project`.
