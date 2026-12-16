@@ -1,6 +1,6 @@
 ---
 name: krci-ask
-description: Router for a situation on KubeRocketCI, started by the user as /krci-ask. Names the main flow (change, Review run, merge, Build run, deploy) and the flow that fits the situation, with the krci_* MCP tool or the krci command of each step. Not for the status of a story (krci-trace-story) or an unhealthy environment (krci-debug-environment).
+description: Use when the developer types /krci-ask with a situation on KubeRocketCI, such as building a Branch, a failing merge request, or running a Pipeline. Not for the status of a story (`krci-trace-story`), an unhealthy environment (`krci-debug-environment`), or a question about the platform itself (`krci-overview`).
 disable-model-invocation: true
 license: Apache-2.0
 compatibility: Needs the krci_* tools of krci-mcp-server (API contract 3.0.0), or the krci CLI v0.24.0 or later with a portal session on KubeRocketCI 3.17 or later. disable-model-invocation is honoured by Claude Code and Copilot CLI, not confirmed for VS Code Copilot and Cursor, and not read by Codex and Gemini CLI, where the model can invoke the skill.

@@ -109,5 +109,21 @@ class ParseListTest(unittest.TestCase):
                 self.assertTrue(validate.parse_list(value, validate.ROLE_VALUES)[1], value)
 
 
+class DescriptionTest(unittest.TestCase):
+    WHEN = "Use when the developer types /krci-ask with a situation. Not for a story (`krci-trace-story`)."
+
+    def test_description_with_trigger_passes(self):
+        self.assertEqual(validate.description_problems("krci-ask", self.WHEN), [])
+
+    def test_description_without_trigger_fails(self):
+        problems = validate.description_problems("krci-ask", "Router for a situation.")
+        self.assertEqual(problems, ["description must state triggers with 'Use when'"])
+
+    def test_length_limits(self):
+        long = "Use when " + "x" * validate.MAX_DESCRIPTION
+        self.assertTrue(validate.description_problems("krci-ask", long))
+        self.assertEqual(validate.description_problems(validate.ROUTER_SKILL, long), [])
+
+
 if __name__ == "__main__":
     unittest.main()
