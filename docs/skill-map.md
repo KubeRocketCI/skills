@@ -7,7 +7,7 @@ Planned names are proposals and change with the eval cases. A planned skill beco
 | Stage | Roles | Skill | Status | Settles |
 |---|---|---|---|---|
 | all | all | `krci-overview` | available | Lifecycle, roles, vocabulary, tool tiers, preflight, safety contract, ownership verdict. |
-| all | dev | `krci-ask` | available | The router of the situations a developer types: the main flow from change to deploy, and the flow that fits, by the `krci_*` MCP tool or the `krci` command. Started by the user only. Flows: build a Branch. |
+| all | dev | `krci-ask` | available | The router of the situations a developer types: the main flow from change to deploy, and the flow that fits, by the `krci_*` MCP tool or the `krci` command. Started by the user only. Flows: build a Branch, run a Pipeline. |
 | plan | ba, po, pm, dev, qa | `krci-trace-story` | available | The implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it. |
 | code | dev | `krci-debug-review` | planned | Why the review run of a pull request failed, including code quality findings. |
 | build | dev | `krci-debug-build` | planned | Why a build run failed, and who owns the fix. |
