@@ -30,7 +30,9 @@ Knowledge lives only in `SKILL.md` files that follow the [Agent Skills](https://
 │       │       ├── references/         # depth, loaded on demand
 │       │       └── scripts/            # deterministic work only
 │       ├── agents/                     # optional thin adapters
-│       └── evals/<case>/               # prompt.md + graders/*.md
+│       └── evals/
+│           ├── <case>/                 # prompt.md + graders/*.md
+│           └── mocks/<server>/         # stand-ins of MCP tools for cases
 ├── docs/
 │   ├── architecture.md
 │   └── skill-map.md                    # planned skills per stage and role
@@ -122,6 +124,8 @@ flowchart LR
     evals --> ci
 ```
 
+`krci-ask` is the second router. It never matches a request: the user types `/krci-ask` and a situation, and the skill names the flow that fits, with the tool of each step. See [ADR 0001](adr/0001-router-skills.md).
+
 Routing quality is decided by two things the contract fixes: one skill per user intent, split by verb and never by resource kind, and a description that says when to use the skill and which sibling takes the neighboring intent.
 
 ## Roles and stages
@@ -154,12 +158,15 @@ A skill states what it needs to know. The tiers decide where that comes from, an
 
 ```mermaid
 flowchart LR
-    need["what the skill<br/>needs to know"] --> t1["1. krci CLI<br/>portal login only, run history,<br/>remote clusters, Sonar, SCA,<br/>pods and events on the portal's cluster"]
+    need["what the skill<br/>needs to know"] --> t0["0. krci_* MCP tools<br/>only when the host has the<br/>KubeRocketCI MCP server connected:<br/>Projects, Branches, PipelineRuns,<br/>Deployments, Environments"]
+    t0 -->|"no tool, or not covered"| t1["1. krci CLI<br/>portal login only, run history,<br/>remote clusters, Sonar, SCA,<br/>pods and events on the portal's cluster"]
     t1 -->|"not covered"| t2["2. kubectl, read-only<br/>container logs, pods and events<br/>on other clusters, status messages"]
     t2 -->|"answer is in Git"| t3["3. Git provider<br/>pull requests, release tags,<br/>GitOps values"]
 ```
 
-Skill bodies name actions and platform tools. They never name a host's own tools, so the same text works everywhere. A ticket tracker is reached through the agent's own integration, and the skill names the action, such as reading the ticket.
+The KubeRocketCI MCP server, [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), serves the `krci_*` tools from the KubeRocketCI API with the token of the user, and needs no shell. It is optional and the user connects it in the host: no plugin of this repository declares an MCP server. A skill that names a `krci_*` tool names the `krci` command for the same step, reads the description of the tool before it names it, and checks every tool name and input against the server. Only `krci-ask` names `krci_*` tools; task skills stay on the CLI.
+
+Skill bodies name actions and platform tools: `krci`, the `krci_*` MCP tools, `kubectl`, and `git`. They never name a host's own tools, so the same text works everywhere. A ticket tracker is reached through the agent's own integration, and the skill names the action, such as reading the ticket.
 
 ## Safety gate
 
@@ -187,7 +194,7 @@ Two more rules complete the gate: secret values never appear in output, and work
 |---|---|---|
 | Frontmatter has only the six Agent Skills fields, plus `disable-model-invocation` | Other keys break uploads to other hosts. `disable-model-invocation` is ignored where it is unknown | `validate.py` |
 | `name` equals the directory and starts with `krci-` | Hosts that install skills without the plugin namespace put every skill into one folder. The prefix keeps names unique there and says KubeRocketCI before the description is read | `validate.py` |
-| After the prefix, a task skill name reads `<verb>-<object>`, one skill per user intent; the router `krci-overview` is the exception | Skills split by intent, not by resource, keep their descriptions from overlapping | review |
+| After the prefix, a task skill name reads `<verb>-<object>`, one skill per user intent; the routers `krci-overview` and `krci-ask` are the exception ([ADR 0001](adr/0001-router-skills.md)) | Skills split by intent, not by resource, keep their descriptions from overlapping | review |
 | `description` says when to use the skill, at most 400 characters (router 1024), no procedure summary | It is the routing surface and stays in every session. A host that finds the steps there may skip the body | `validate.py`, review |
 | `compatibility` names required tools, the krci version, and the platform version | The user learns what is missing before the skill fails | `validate.py` |
 | `metadata.access` is `read-only` or `mutating`: `mutating` changes state outside the working tree | Makes the safety level visible and lintable | `validate.py`, review |
@@ -220,6 +227,8 @@ flowchart LR
 ```
 
 Evals use `claude plugin eval`, which runs every case with the plugin and against a no-plugin baseline. A case that passes without the skill tests nothing.
+
+A case that needs `krci_*` tools runs on mocks in `plugins/krci/evals/mocks/krci/`, with no cluster and no declared server. `claude plugin eval` registers a `mocks/<server>/` directory of a server that the plugin does not declare as a stand-alone server; its tools are `mcp__<server>__<tool>`. Each `<tool>.md` inserts `fixtures/<tool>.json` with `{{file:fixtures/<tool>.json}}`; the fixture is the result text of the real tool, captured from `krci-mcp-server` against a scenario of its `krci-api-stub` (`make build build-stub`, then `POST /stub/scenario/<name>` and a `tools/call`); `_tools.json` holds the real `tools/list` entries. The stub data is fake.
 
 ## Versions
 
