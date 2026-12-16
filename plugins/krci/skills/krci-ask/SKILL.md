@@ -88,7 +88,11 @@ A status of `Failed` or `Timeout` is a failed run.
 
 - Both paths: the field `failureCause` of the result of "Follow a run": the Task, the Step, and the last lines of the Step log, in `excerpt`. CLI: `krci pipelinerun get <name> -o json | jq .failureCause`.
 - `step` is `null`: the Task failed before a Step ran, and `message` of that Task in `tasks` holds the cause.
-- `excerpt` is `null` or too short: read the log of the Step. MCP: `krci_get_pipeline_run_logs` with `name`, `task`, and `step`; `contains` selects the lines that hold a text, `lines` raises the line limit. CLI: `krci pipelinerun logs <name> --task <task> --step <step>`, with `--contains <text> --lines 1000` to search a longer log. A `state` other than `available` says why there is no text: give it, and use `excerpt`.
+- `excerpt` is `null` or too short: read the log of the Step. MCP: `krci_get_pipeline_run_logs` with `name`, `task`, and `step`; `contains` selects the lines that hold a text, `lines` raises the line limit. CLI: `krci pipelinerun logs <name> --task <task> --step <step>`, with `--contains <text> --lines 1000` to search a longer log. A `state` other than `available` says why there is no text:
+  - `notReady`, reason `notArchivedYet`: the run history has no log yet. Read again after `retryAfterSeconds` under the rule "No wait", or give the PipelineRun reference and the Portal link and stop.
+  - `unavailable`: give `reason`. A later read does not help; do not read again.
+  - `empty`, `noMatch`: say so.
+  - Use `excerpt` for the cause meanwhile.
 - Read each other Task of `tasks` with a status of `Failed` or `Timeout`.
 
 ## Fix a failing merge request
@@ -105,7 +109,7 @@ The Review run of a change fails. A change is a pull request or a merge request;
    - `Pending`, `Running`, or `Cancelling`: the run is in progress, read it under the rule "No wait".
    - `Succeeded`: nothing to fix, say so.
    - `Failed` or `Timeout`: step 3.
-3. **Read the failure cause and the log of the failed Step** (see [Read the failure cause](#read-the-failure-cause)). The log of the failed Step is read in every case here, not only when `excerpt` is short.
+3. **Read the failure cause and the log of the failed Step** (see [Read the failure cause](#read-the-failure-cause)). The log of the failed Step is read in every case here, not only when `excerpt` is short. A log with no text does not end the flow: go on with the `excerpt` and the `message` of the Task.
 4. **Fix the code in the repository.** Use `git` in the working tree. Propose the change from the cause and the log. The push is the developer's action, or follows the safety contract of `krci-overview`: propose the exact `git push`, then run it after the developer confirms.
 5. **Follow the Review run of the new Revision.** The push makes a new Revision and a new Review run.
    - Read the SHA of the push with `git rev-parse HEAD` in the working tree. Ask the developer for it when the working tree is not the pushed one.
