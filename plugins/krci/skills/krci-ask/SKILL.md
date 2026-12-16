@@ -105,7 +105,10 @@ The Review run of a change fails. A change is a pull request or a merge request;
    - `Failed` or `Timeout`: step 3.
 3. **Read the failure cause and the log of the failed Step** (see [Read the failure cause](#read-the-failure-cause)). The log of the failed Step is read in every case here, not only when `excerpt` is short.
 4. **Fix the code in the repository.** Use `git` in the working tree. Propose the change from the cause and the log. The push is the developer's action, or follows the safety contract of `krci-overview`: propose the exact `git push`, then run it after the developer confirms.
-5. **Follow the Review run of the new Revision.** The push makes a new Revision and a new Review run. Repeat step 1 with the pushed commit SHA, then steps 2 and 3 while it fails, under the rule "No wait".
+5. **Follow the Review run of the new Revision.** The push makes a new Revision and a new Review run.
+   - Read the SHA of the push with `git rev-parse HEAD` in the working tree. Ask the developer for it when the working tree is not the pushed one.
+   - Repeat step 1, and follow only the item whose `commitSha` equals that SHA. Until it exists, read again under the rule "No wait".
+   - Then steps 2 and 3 while it fails.
 
 ## Build a Branch
 
