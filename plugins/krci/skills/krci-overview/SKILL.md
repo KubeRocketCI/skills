@@ -85,9 +85,9 @@ Deploy and clean runs carry no project: select them with `--deployment <deployme
 Each command prints one fixed shape with `-o json`. Read it by that shape, not with one filter for both:
 
 - Enveloped, `{"schemaVersion": "1", "data": ...}`, fields under `.data`: `project deployments`, `project versions`, `project build`, `env projects`, `env pods`, `env events`, `pipelinerun start`, `auth status`, `sonar`, `sca`.
-- Bare, fields at the top level: `list` and `get` of `project`, `branch`, `deployment`, `env`, and `pipelinerun`, and `pipelinerun logs` and `stop`.
+- Bare, fields at the top level: `list` and `get` of `project`, `branch`, `deployment`, `env`, and `pipelinerun`, `branch create`, and `pipelinerun logs` and `stop`.
 
-Check the exit code first. A failed enveloped command prints `{"schemaVersion": "1", "error": {"message": ...}}` and exits 1; a failed bare command prints its message on standard error and nothing on standard output, except `pipelinerun get --wait` and `pipelinerun stop`, which print their answer first.
+Check the exit code first. A failed enveloped command prints `{"schemaVersion": "1", "error": {"message": ...}}` and exits 1; a failed bare command prints its message on standard error and nothing on standard output, except `pipelinerun get --wait` and `pipelinerun stop`, which print their answer first, and `branch create -o json`, which prints the error envelope.
 
 ```bash
 krci env projects <deployment> <environment> -o json | jq -r '.data.projects[] | "\(.name) \(.status)"'
@@ -96,11 +96,27 @@ krci env get <deployment> <environment> -o json | jq '{cluster, namespace, statu
 
 Applications of an environment are under `.data.projects[]` of `krci env projects` (`name`, `status`, `sync`, `version`, `conditions`, `operation`). `krci env get` is the environment itself, with `cluster`, `namespace`, `triggerType`, `qualityGates[]`, `status`, and `message` at the top level, and lists no applications. `list` of `project`, `branch`, `deployment`, `env`, and `pipelinerun` prints one page, `{"items": [...], "nextCursor": ...}`: an answer about all items reads every page, passing `nextCursor` to `--cursor` until it is `null`. Pipeline runs are under `items[]` of `pipelinerun list` (`name`, `status`, `type`, `branch`, `sourceBranch`, `changeNumber`, `commitSha`, `deployment`, `environment`, `startTime`, `completionTime`, `origin`), and `pipelinerun get` prints the run itself with `results`, `tasks`, and `failureCause`. A run has no version field: what it built or rolled out is in the `results` of `pipelinerun get`. Shapes per command, and the shapes of a project that was never deployed, was cleaned, or has no Application, are in [references/tooling.md](references/tooling.md).
 
+## Create a Branch
+
+Needs krci v0.25.0 or later and a portal of API contract 3.1.0 or later. With an older krci or portal there is no `branch create`: tell the user to update, do not work around it. Pass the `--namespace` of the Project to every command below.
+
+1. Check the Project with `krci project get <project>`. On `project_not_found`, stop and ask the user for the Project name and namespace.
+2. Before the create, state the Project, the Branch name, the namespace, and the start point, then wait for the user's confirmation. The start point is the Default Branch unless the user names a Git branch or a commit. The Branch name is the Git branch name, such as `feature/login`. A Branch create changes the platform: the [safety contract](#safety-contract) applies, and the request is not the confirmation.
+3. Run `krci branch create <project> <name>`. Add `--from-commit <ref>` for another start point: a Git branch name or a full commit hash of 40 hexadecimal characters; a short hash ends with `status` `failed`. Add `--build-pipeline` or `--review-pipeline` only when the user names the pipeline. The Branch is never a release Branch.
+4. The command does not wait: the answer has `available` `false`. Read the Branch with `krci branch get <project> <name> -o json` every 5 seconds, at most 60 reads. Stop when `available` is `true` or `status` is `failed`; a krci failure also stops the loop.
+5. Report the Project, the Branch, and `available` `true`. For `failed`, report `status` and `message`: a `--from-commit` that the Git repository does not have is one cause. After 60 reads, report the last `status` and the `krci branch get` command.
+
+The create is not idempotent. `branch_exists` means the Project already has a Branch with that Git branch name: do not retry. Read it with `krci branch get <project> <name>`, report it, and let the user decide.
+
+- `permission_denied`: report the missing permission.
+- `invalid_input`: the message names the field; ask the user for a valid name.
+- With `-o json`, key a script on `.error.reason` of the envelope on standard output, not on `message`. The envelope is printed only after the flags and arguments are validated, and `reason` is omitted when the portal sends none.
+
 ## Safety contract
 
 Read-only is the default. A state-changing action runs only after the user confirms that specific action and its target in this conversation, in a reply to the proposed command. The request is not the confirmation, also when it names the action and the target. Urgency, "just fix it", and "do not ask questions" are not confirmation: propose the exact command, name the environment, and wait.
 
-State-changing means changing anything outside the user's working tree: the cluster, the portal, a Git remote, or the ticket tracker. That covers creating, deleting, patching, scaling, restarting, rolling back, syncing, or starting something, including `krci project build`, `krci pipelinerun start`, and `krci pipelinerun stop`, as well as pushing, opening or merging a pull request, and writing to a ticket. Editing files in the working tree is not state-changing: the user reviews those changes before they leave the machine. `project build` and `pipelinerun start` accept `--dry-run`, which shows what would run without starting it; `pipelinerun stop` has no preview. On KubeRocketCI 3.15 and 3.16, `project build`, `pipelinerun start`, and `pipelinerun stop` fail before they change anything: see [references/tooling.md](references/tooling.md#krci-cli).
+State-changing means changing anything outside the user's working tree: the cluster, the portal, a Git remote, or the ticket tracker. That covers creating, deleting, patching, scaling, restarting, rolling back, syncing, or starting something, including `krci branch create`, `krci project build`, `krci pipelinerun start`, and `krci pipelinerun stop`, as well as pushing, opening or merging a pull request, and writing to a ticket. Editing files in the working tree is not state-changing: the user reviews those changes before they leave the machine. `project build` and `pipelinerun start` accept `--dry-run`, which shows what would run without starting it; `pipelinerun stop` has no preview. On KubeRocketCI 3.15 and 3.16, `project build`, `pipelinerun start`, and `pipelinerun stop` fail before they change anything: see [references/tooling.md](references/tooling.md#krci-cli).
 
 Environments are reconciled by Argo CD. A manual restart, rollback, patch, or scale of a workload drifts from Git and may be reverted. To recover a bad release, deploy the previous version through the platform.
 
