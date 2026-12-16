@@ -31,6 +31,7 @@ claude plugin eval plugins/krci --no-publish --case '<case>*' --runs 3
 - `plugins/<plugin>/skills/<skill>/SKILL.md` is the only place where knowledge lives. Skills stay flat, one directory each.
 - `plugins/<plugin>/agents/` holds optional thin adapters that preload skills. They contain no knowledge.
 - `plugins/<plugin>/evals/<case>/` holds `prompt.md` and `graders/*.md`.
+- `plugins/<plugin>/evals/mocks/<server>/` holds the stand-ins of `krci_*` tools for all cases. `evals/<case>/mocks/<server>/` overrides them file by file for that case.
 - `plugins/<plugin>/evals/mocks/<server>/` holds the stand-ins of MCP tools for cases: one `<tool>.md` per tool, `_tools.json`.
 - Each plugin has three manifests: `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `plugin.json`. Their `name` and `version` are equal.
 - Both marketplaces, `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`, list every plugin. The Claude marketplace can also list role bundles: subsets of one plugin's skills, installed from the marketplace root.

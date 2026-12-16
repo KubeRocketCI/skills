@@ -28,12 +28,13 @@ A case is a directory in the format of `claude plugin eval`:
 ```text
 <case>/
 ├── prompt.md          # frontmatter: name, tags, max_turns, allowed_tools. Body: the user request
-└── graders/*.md       # frontmatter: type, weight. Body: the pass criteria
+├── graders/*.md       # frontmatter: type, weight. Body: the pass criteria
+└── mocks/<server>/    # optional: overrides evals/mocks/<server>/ file by file for this case
 ```
 
 - Tag the case with the skill it covers.
 - The prompt is what a user would type. It does not name the skill, except for a skill with `disable-model-invocation: true`: the prompt starts with its slash command, `/krci:<skill>`.
-- A case that needs `krci_*` tools has mocks in `evals/mocks/<server>/`. Capture them from `krci-api-stub`, as [docs/architecture.md](docs/architecture.md#quality-pipeline) describes.
+- A case that needs `krci_*` tools has mocks in `evals/mocks/<server>/`. Capture them from `krci-api-stub`, as [docs/architecture.md](docs/architecture.md#quality-pipeline) describes. A state that only one case needs goes in `<case>/mocks/<server>/`.
 - One case per trap the skill prevents, plus a pressure case for every rule that must hold under pressure.
 - Criteria are observable in the answer: a command that appears or does not, a field that is read, a verdict line.
 - Grader `type` is `llm` for judgment. `claude plugin eval` also offers `regex`, `tool_used`, `tool_order`, `file_exists`, and `baseline`: prefer `regex` for checks that are plain text, such as a command that must not appear.
