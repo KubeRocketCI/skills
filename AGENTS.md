@@ -8,6 +8,12 @@ Agent skills for everyone who delivers software on the KubeRocketCI platform, fr
 
 [docs/architecture.md](docs/architecture.md) explains the layout, the routing, and the skill contract. `plugins/krci/skills/krci-overview` is the reference implementation of the contract. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps for adding a skill and the eval format.
 
+## Agent skills
+
+- Before filing, reading or closing an issue, or opening a PR: `docs/agents/issue-tracker.md` (Jira `EPMDEDP`, PRs on GitHub). A close always sets resolution Done.
+- Before triage or labeling: `docs/agents/triage-labels.md` (default five labels).
+- Before domain work: `GLOSSARY.md`, then the ADRs of the area in `docs/adr/` (`docs/agents/domain.md`, single-context).
+
 ## Commands
 
 ```bash
