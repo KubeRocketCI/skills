@@ -50,6 +50,7 @@ Change, Review run, merge, Build run, deploy. Find the row of the situation, the
 
 Other situations:
 
+- My merge request or pull request fails: [Fix a failing merge request](#fix-a-failing-merge-request).
 - Build my Branch: [Build a Branch](#build-a-branch).
 - Where is a story, and which version contains it: `krci-trace-story`.
 - An environment is unhealthy, out of sync, or shows nothing deployed: `krci-debug-environment`.
@@ -71,6 +72,30 @@ The CLI previews a start with `krci project build <project> --dry-run`. The MCP 
 The MCP tools cannot wait. A PipelineRun with the status `Pending`, `Running`, or `Cancelling` is in progress: read it again only after about 30 seconds, never in a loop. When you cannot read it again, give the PipelineRun reference (namespace and name) and the Portal link, and stop. The link is `portalUrl` of the result, as returned.
 
 `krci pipelinerun get <run> --wait` blocks until the run ends and exits 0 only when it succeeded. Use it only when the developer asks to wait.
+
+## Fix a failing merge request
+
+The Review run of a change fails. A change is a pull request or a merge request; its change number is the number the Git server gives it. Ask the developer for the Project and the change number when they are not named.
+
+1. **Find the Review run of the current Revision.**
+   - MCP: `krci_list_pipeline_runs` with `project`, `changeNumber` (digits), `type` `review`, and `limit` 1. The first item is the Review run of the current Revision.
+   - CLI: `krci pipelinerun list --project <project> --pr <number> --type review --limit 1 -o json`.
+   - Runs are sorted newest first, but for some seconds after a push the first item can be the run of an older Revision. When the developer gives the commit SHA of the latest push, compare it with `commitSha` of the item. A different SHA: the run of the current Revision does not exist yet; read again under the rule "No wait".
+   - An empty list: the run does not exist yet, or the change number is wrong. Check the change number with the developer before you read again.
+2. **Read the failure cause.**
+   - MCP: `krci_get_pipeline_run` with `name` and `namespace` of the item.
+   - CLI: `krci pipelinerun get <name> -o json | jq .failureCause`, with `-n <namespace>` when the namespace is not the default.
+   - `Pending`, `Running`, or `Cancelling`: the run is in progress, read it under the rule "No wait". `Succeeded`: nothing to fix, say so. `Failed` or `Timeout`: `failureCause` has the Task, the Step, and the last lines of the Step log in `excerpt`.
+   - `step` is `null`: the Task failed before a Step ran, and `message` of that Task in `tasks` holds the cause. Read each other Task of `tasks` with a status of `Failed` or `Timeout`.
+3. **Read the log of the failed Step.**
+   - MCP: `krci_get_pipeline_run_logs` with `name`, `task`, and `step`. `contains` selects the lines that hold a text; `lines` raises the line limit.
+   - CLI: `krci pipelinerun logs <name> --task <task> --step <step>`, with `--contains <text> --lines 1000` to search a longer log.
+   - A `state` other than `available` says why there is no text. Give it, and use `excerpt`.
+4. **Fix the code in the repository.** Use `git` in the working tree. Propose the change from the cause and the log. The push is the developer's action, or follows the safety contract of `krci-overview`: propose the exact `git push`, then run it after the developer confirms.
+5. **Follow the Review run of the new Revision.** The push makes a new Revision and a new Review run. Repeat step 1 with the pushed commit SHA, then steps 2 and 3 while it fails, under the rule "No wait".
+   - CLI: `krci pipelinerun get <name> --wait -o json` blocks until the run ends, only when the developer asks to wait.
+
+A failed Task that runs the SonarQube analysis: the flow "check quality" is not in this skill yet. Read the failed conditions of the change with `krci sonar gate <project> --pr <number> -o json`, and the issues with `krci sonar issues <project> --pr <number> -o json`. The MCP server has no tool for SonarQube: the `krci` command applies on the MCP path too, after the preflight of `krci-overview`.
 
 ## Build a Branch
 
