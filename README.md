@@ -25,7 +25,7 @@ The commands are the same on Windows, macOS, and Linux.
 
 **2. Sign in to the platform**
 
-The skills read the platform through the krci CLI. [Install the CLI](https://github.com/KubeRocketCI/cli#install), then sign in once:
+The skills read the platform through the krci CLI. `krci-ask` also uses the `krci_*` tools of the [KubeRocketCI MCP server](https://github.com/KubeRocketCI/krci-mcp-server) when your agent has them connected. [Install the CLI](https://github.com/KubeRocketCI/cli#install), then sign in once:
 
 ```bash
 krci auth login --portal-url https://<your-portal>
@@ -43,6 +43,8 @@ Why did the last pipeline run of my-project fail?
 Did the autotest quality gate pass in qa of my-deployment?
 Environment qa of my-deployment is unhealthy. Is that mine to fix?
 ```
+
+To get the flow that fits a situation, type `/krci-ask` and the situation, for example `/krci-ask build my Branch`. This router starts only when you type it. Where the host namespaces plugin skills, type `/krci:krci-ask`.
 
 ## How it works
 
@@ -77,6 +79,7 @@ Grouped by delivery stage. [docs/skill-map.md](docs/skill-map.md) shows the plan
 | Stage | Skill | Roles | Access | What it is for |
 |---|---|---|---|---|
 | all | [`krci-overview`](plugins/krci/skills/krci-overview/SKILL.md) | all | read-only | Foundation and router for every other skill: delivery lifecycle, roles, platform vocabulary, which tool answers which question, session preflight, the safety contract, the ownership verdict. |
+| all | [`krci-ask`](plugins/krci/skills/krci-ask/SKILL.md) | dev | mutating | Type `/krci-ask` and a situation, for example "build my Branch". It names the main flow from change to deploy and the flow that fits, with the `krci_*` MCP tool or the `krci` command of each step. Started by you only. |
 | plan | [`krci-trace-story`](plugins/krci/skills/krci-trace-story/SKILL.md) | ba, po, pm, dev, qa | read-only | The implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it. |
 | operate | [`krci-debug-environment`](plugins/krci/skills/krci-debug-environment/SKILL.md) | dev, qa, devops | read-only | Why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix. |
 

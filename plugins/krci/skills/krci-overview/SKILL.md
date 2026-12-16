@@ -134,7 +134,7 @@ Next step: <the fix, or an escalation bundle when the owner is not the user>
 
 ## Related skills
 
-Task skills are named `krci-<verb>-<object>`. When one matches the request, run the preflight, then follow that skill.
+Task skills are named `krci-<verb>-<object>`. When one matches the request, run the preflight, then follow that skill. The user types `/krci-ask` and a situation, for example "build my Branch", to get the flow that fits; only the user starts it.
 
 | Role | Skills |
 |---|---|
