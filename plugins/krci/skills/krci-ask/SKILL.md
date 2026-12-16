@@ -40,7 +40,7 @@ Change, Review run, merge, Build run, deploy. Find the row of the situation, the
 | Step | Action | MCP tool | `krci` command |
 |---|---|---|---|
 | 1. Change | Push a Git branch, open a pull or merge request | none | `git`, the Git provider |
-| 2. Review run | The Review run of the current Revision: the first item | `krci_list_pipeline_runs` with `project`, `changeNumber`, `type` `review`, `limit` 1 | `krci pipelinerun list --project <project> --pr <number> --type review --limit 1 -o json` |
+| 2. Review run | The Review run of the current Revision: the item whose `commitSha` is the SHA of the change, else the first item | `krci_list_pipeline_runs` with `project`, `changeNumber`, `type` `review` | `krci pipelinerun list --project <project> --pr <number> --type review -o json` |
 | 2. Review run | State and failure cause | `krci_get_pipeline_run` | `krci pipelinerun get <run> -o json` |
 | 3. Merge | Merge the change | none, the Git provider | none |
 | 4. Build run | A Build run that started after the merge | `krci_list_pipeline_runs` with `project`, `type` `build` | `krci pipelinerun list --project <project> --type build -o json` |
@@ -95,9 +95,10 @@ A status of `Failed` or `Timeout` is a failed run.
 The Review run of a change fails. A change is a pull request or a merge request; its change number is the number the Git server gives it. Ask the developer for the Project and the change number when they are not named.
 
 1. **Find the Review run of the current Revision.**
-   - MCP: `krci_list_pipeline_runs` with `project`, `changeNumber` (digits), `type` `review`, and `limit` 1. The first item is the Review run of the current Revision.
-   - CLI: `krci pipelinerun list --project <project> --pr <number> --type review --limit 1 -o json`.
-   - Runs are sorted newest first, but for some seconds after a push the first item can be the run of an older Revision. When the developer gives the commit SHA of the latest push, compare it with `commitSha` of the item. A different SHA: the run of the current Revision does not exist yet; read again under the rule "No wait".
+   - MCP: `krci_list_pipeline_runs` with `project`, `changeNumber` (digits), and `type` `review`.
+   - CLI: `krci pipelinerun list --project <project> --pr <number> --type review -o json`.
+   - Runs are sorted newest first, but for some seconds after a push the first item can be the run of an older Revision. The Review run of the current Revision is the item whose `commitSha` equals the commit SHA of the latest push. No item has that SHA: the run does not exist yet; read again under the rule "No wait".
+   - With no SHA known, take the first item and say the Revision is not confirmed.
    - An empty list: the run does not exist yet, or the change number is wrong. Check the change number with the developer before you read again.
 2. **Follow the Review run** (see [Follow a run](#follow-a-run)), with `name` and `namespace` of the item.
    - `Pending`, `Running`, or `Cancelling`: the run is in progress, read it under the rule "No wait".
