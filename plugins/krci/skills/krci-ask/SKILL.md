@@ -81,6 +81,7 @@ A start returns the new PipelineRun, usually `Pending`, with `name`, `namespace`
 - MCP: `krci_get_pipeline_run` with `name` and `namespace`, under the rule "No wait".
 - CLI: `krci pipelinerun get <name> -o json`.
 - Give the PipelineRun reference (`name` and `namespace`) and `portalUrl`.
+- The end statuses are `Succeeded`, `Failed`, `Timeout`, `Cancelled`, and `Unknown`. Only `Succeeded` is a success. For `Cancelled` and `Unknown`, give the status and the Portal link, take no built version from `results`, and start nothing new without a new confirmation.
 
 ## Read the failure cause
 
