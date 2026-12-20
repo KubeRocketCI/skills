@@ -67,6 +67,7 @@ MUTATING = [
     _command("kubectl", "rollout", r"(?:restart|undo|pause|resume)"),
     _command("kubectl", "certificate", r"(?:approve|deny)"),
     _command("krci", r"(?:pipelinerun|run)", "start"),
+    _command("krci", r"(?:pipelinerun|run)", "rerun"),
     _command("krci", r"(?:pipelinerun|run)", "stop", exempt=_NO_HELP),
     _command("krci", r"(?:project|proj)", "build"),
     _command("tkn", r"\S+", r"(?:start|delete|cancel)"),
