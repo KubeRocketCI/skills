@@ -9,7 +9,7 @@ Inspection needs no permission from the user: `get`, `describe`, `logs`, `events
 State-changing means changing anything outside the user's working tree. Editing files in the working tree is not, because the user reviews the change before it leaves the machine. State-changing actions include, among others:
 
 - kubectl `apply`, `create`, `delete`, `patch`, `edit`, `replace`, `scale`, `set`, `rollout restart`, `rollout undo`, `annotate`, `label`, `exec`, `cp`, `debug`, `cordon`, `drain`
-- `krci project build`, `krci pipelinerun start`, `krci pipelinerun stop`
+- `krci project build`, `krci pipelinerun start`, `krci pipelinerun rerun`, `krci pipelinerun stop`
 - tkn `start`, `delete`, `cancel`
 - Helm `install`, `upgrade`, `rollback`, `uninstall`
 - Argo CD `app sync`, `app rollback`, `app delete`

@@ -54,6 +54,7 @@ Other situations:
 
 - My merge request or pull request fails: [Fix a failing merge request](#fix-a-failing-merge-request).
 - Build my Branch: [Build a Branch](#build-a-branch).
+- Run a failed Build run again: the section "Run a failed Build run again" of `krci-overview`, with `krci pipelinerun rerun`. A new Build run of the Branch is another build, not a Rerun.
 - Run a Pipeline by its name, with params: [Run a Pipeline](#run-a-pipeline).
 - Where is a story, and which version contains it: `krci-trace-story`.
 - An environment is unhealthy, out of sync, or shows nothing deployed: `krci-debug-environment`.
