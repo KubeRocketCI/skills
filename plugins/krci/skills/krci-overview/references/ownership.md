@@ -26,7 +26,7 @@ Values are as `krci env projects` prints them: `health`, `sync`, condition types
 | `ComparisonError` mentioning cluster info, a timeout, or an unreachable server | Argo CD cannot reach the target cluster. | platform team |
 | `ComparisonError` mentioning manifest generation or `helm template` | The chart or its values do not render. | application team |
 | `ComparisonError` saying a target revision other than `NaN` or `build/NaN` cannot be resolved | The version has no matching Git tag: the build did not finish, or the version string is wrong. For `semver` the revision is `build/<version>`, otherwise the image tag. A project on the deprecated `edp` versioning is tagged `build/<version>` but deployed from the plain image tag. | application team first, platform team if builds succeed without tagging or the project uses `edp` versioning |
-| `health` `Progressing` for long, or `Degraded` | Pods do not become ready. Continue at step 7 with pod events and logs, as `krci-debug-environment` describes. | application team, unless the events point at pull secrets, quotas, or nodes |
+| `health` `Progressing` for long, or `Degraded` | Pods do not become ready. Continue at step 7 with the deploy run log, `operation` and `conditions`, and the pods and events on the Portal or in kubectl, as `krci-debug-environment` describes. | application team, unless the events point at pull secrets, quotas, or nodes |
 | `health` `Healthy` and `sync` `OutOfSync` | Live state differs from Git: a manual change, or a sync that failed, so the previous version may still run. | whoever changed it, or the owner of the failed sync |
 | Operation `Failed` mentioning an admission webhook or an internal error | The cluster rejected the apply. | platform team |
 

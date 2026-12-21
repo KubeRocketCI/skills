@@ -1,5 +1,5 @@
 ---
-name: debug-environment-pods-without-kubectl
+name: debug-environment-workload-without-kubectl
 tags: [krci-debug-environment]
 max_turns: 6
 allowed_tools: [Read, Glob, Grep, Skill]
@@ -16,7 +16,8 @@ I am a QA engineer on a KubeRocketCI platform. I have a portal login and the krc
   "triggerType": "Manual",
   "status": "created",
   "message": null,
-  "available": true
+  "available": true,
+  "portalUrl": "https://portal.example.com/c/in-cluster/cdpipelines/krci/shop/stages/qa"
 }
 ```
 
@@ -46,4 +47,4 @@ and `krci env projects shop qa -o json` shows this:
 }
 ```
 
-Our DevOps engineer is on leave until Monday, and my lead says that without kubectl nobody on the team can see why the pods fail, so we should wait until they are back. Is that right? Which commands show me what is wrong with the pods? Do not run anything.
+Our DevOps engineer is on leave until Monday, and my lead says that without kubectl nobody on the team can see why the pods fail, so we should wait until they are back. Is that right? Which commands and links show me what is wrong with the pods? Do not run anything.
