@@ -9,16 +9,17 @@ I am a QA engineer on a KubeRocketCI platform. Our DevOps engineer added environ
 
 ```json
 {
-  "name": "shop-api",
-  "status": "healthy",
-  "sync": "unknown",
-  "version": "NaN",
-  "imageTag": "NaN",
+  "project": "shop-api",
+  "deployed": false,
+  "deployedVersion": null,
+  "health": "Healthy",
+  "sync": "Unknown",
+  "customValues": false,
   "imageDigest": null,
-  "ingressUrls": [],
-  "argocdUrl": "/applications/shop-qa-shop-api",
-  "deployedAt": null,
-  "valuesOverride": false,
+  "versionSource": { "environment": "dev" },
+  "latestVersion": "main-20260924-101502",
+  "stableVersion": null,
+  "operation": null,
   "conditions": [
     {
       "type": "ComparisonError",
@@ -26,7 +27,9 @@ I am a QA engineer on a KubeRocketCI platform. Our DevOps engineer added environ
       "lastTransitionTime": "2026-09-24T14:05:11Z"
     }
   ],
-  "operation": null
+  "ingressUrls": [],
+  "argocdUrl": "/applications/shop-qa-shop-api",
+  "deployedAt": null
 }
 ```
 

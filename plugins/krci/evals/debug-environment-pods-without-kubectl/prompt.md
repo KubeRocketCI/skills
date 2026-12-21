@@ -28,10 +28,11 @@ and `krci env projects shop qa -o json` shows this:
   "data": {
     "projects": [
       {
-        "name": "cart-api",
-        "status": "degraded",
-        "sync": "synced",
-        "version": "1.4.2",
+        "project": "cart-api",
+        "deployed": true,
+        "deployedVersion": "1.4.2",
+        "health": "Degraded",
+        "sync": "Synced",
         "conditions": [],
         "operation": {
           "phase": "Succeeded",
