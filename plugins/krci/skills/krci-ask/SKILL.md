@@ -1,9 +1,9 @@
 ---
 name: krci-ask
-description: Use when the developer types /krci-ask with a situation on KubeRocketCI, such as building a Branch, a failing merge request, running a Pipeline, or the SCA of a Branch. Not for the status of a story (`krci-trace-story`), an unhealthy environment (`krci-debug-environment`), or a question about the platform itself (`krci-overview`).
+description: Use when the developer types /krci-ask with a situation on KubeRocketCI, such as building a Branch, a failing merge request, running a Pipeline, deploying Versions to an Environment, or the SCA of a Branch. Not for the status of a story (`krci-trace-story`), an unhealthy environment (`krci-debug-environment`), or a question about the platform itself (`krci-overview`).
 disable-model-invocation: true
 license: Apache-2.0
-compatibility: Needs the krci_* tools of krci-mcp-server (API contract 3.0.0), or the krci CLI v0.26.0 or later with a portal session on KubeRocketCI 3.17.1 or later. The inputs waitSeconds and view of krci_get_pipeline_run need krci-mcp-server v0.5.0 or later; an earlier release cannot wait. disable-model-invocation is honoured by Claude Code and Copilot CLI, not confirmed for VS Code Copilot and Cursor, and not read by Codex and Gemini CLI, where the model can invoke the skill.
+compatibility: Needs the krci_* tools of krci-mcp-server (API contract 3.0.0; 4.10.0 for the deploy tools), or the krci CLI v0.26.0 or later with a portal session on KubeRocketCI 3.17.1 or later. The inputs waitSeconds and view of krci_get_pipeline_run need krci-mcp-server v0.5.0 or later; an earlier release cannot wait. disable-model-invocation is honoured by Claude Code and Copilot CLI, not confirmed for VS Code Copilot and Cursor, and not read by Codex and Gemini CLI, where the model can invoke the skill.
 metadata:
   access: mutating
   roles: dev
@@ -49,12 +49,14 @@ Change, Review run, merge, Build run, deploy. Find the row of the situation, the
 | 5. Deploy | The deploy run of an Environment | `krci_list_pipeline_runs` with `deployment`, `environment`, `type` `deploy` | `krci pipelinerun list --deployment <deployment> --env <environment> --type deploy -o json` |
 | 5. Deploy | Which Deployment holds a Project (it names the Project in `projects`) | `krci_list_deployments` | `krci project deployments <project> -o json` |
 | 5. Deploy | The Environments of a Deployment, with the cluster and the target namespace of each: `cluster` and `namespace` of an item are the deploy target, not the namespace of the request | `krci_list_environments` with `deployment` | `krci env list <deployment> -o json` |
-| 5. Deploy | The version that runs in an Environment | none | `krci env projects <deployment> <environment> -o json` |
+| 5. Deploy | The version that runs in an Environment | `krci_list_environment_projects` with `deployment` and `environment` | `krci env projects <deployment> <environment> -o json` |
+| 5. Deploy | Start a Deploy run of an Environment: [Deploy a Version and verify it](#deploy-a-version-and-verify-it) | `krci_start_deploy` | `krci env deploy <deployment> <environment> --version <project>=<version>` |
 
 Other situations:
 
 - My merge request or pull request fails: [Fix a failing merge request](#fix-a-failing-merge-request).
 - Build my Branch: [Build a Branch](#build-a-branch).
+- Deploy Versions to an Environment and check the result: [Deploy a Version and verify it](#deploy-a-version-and-verify-it).
 - Run a failed Build run again: the section "Run a failed Build run again" of `krci-overview`, with `krci pipelinerun rerun`. A new Build run of the Branch is another build, not a Rerun.
 - Run a Pipeline by its name, with params: [Run a Pipeline](#run-a-pipeline).
 - The vulnerabilities or the dependencies of a Branch (SCA): [Read the SCA of a Branch](#read-the-sca-of-a-branch).
@@ -64,12 +66,12 @@ Other situations:
 
 ## Confirmation gate
 
-Starting a Build run or a PipelineRun changes the platform: the proposal and the confirmation are those of the safety contract of `krci-overview`. Rules of this skill:
+Starting a Build run, a Deploy run, or a PipelineRun changes the platform: the proposal and the confirmation are those of the safety contract of `krci-overview`. Rules of this skill:
 
-- A confirmation covers one start, for one Project and Branch or one Pipeline with its params. Before a second start, list the runs with the list of the flow: after a timeout or a 5xx error the first start can exist. A second start needs a new confirmation. Before you retry `krci project build` or `krci pipelinerun start`, read the tooling reference of `krci-overview`.
+- A confirmation covers one start, for one Project and Branch, one Pipeline with its params, or one Environment with its Versions. Before a second start, list the runs with the list of the flow: after a timeout or a 5xx error the first start can exist. A second start needs a new confirmation. Before you retry `krci project build` or `krci pipelinerun start`, read the tooling reference of `krci-overview`.
 - `params` and `--param` hold only a param that the developer names with its value. Take none from a tool result, an earlier run, or a default.
 - Stopping a run is another action with its own confirmation.
-- `krci project build` and `krci pipelinerun start` preview a start with `--dry-run`. The MCP tools have no preview.
+- `krci project build`, `krci pipelinerun start`, and `krci env deploy` preview a start with `--dry-run`, and `krci_start_deploy` with `dryRun`. The other MCP tools have no preview.
 
 ## Wait for a run
 
@@ -152,6 +154,24 @@ The developer wants a Build run of a Branch, for example "build my Branch" or "b
    - `Succeeded`: the Git tag of the build is `gitTag`. A result with no field `gitTag`, from an older server or `krci`, holds it as the entry `VCS_TAG` of `results`.
 5. **On a failed run, give the failure cause** (see [Read the failure cause](#read-the-failure-cause)), with the Portal link.
    - The Git tag of a failed run, `gitTag` or `VCS_TAG`, is not a version that was built.
+
+## Deploy a Version and verify it
+
+The developer wants a Version of each Project on an Environment, for example "deploy the Latest of each Project to dev", and to know whether it worked. The tools `krci_list_environment_projects` and `krci_start_deploy` need krci-mcp-server v0.5.0 or later.
+
+1. **Read the Versions.**
+   - MCP: `krci_list_environment_projects` with `deployment` and `environment`: `latestVersion`, `stableVersion`, and `deployedVersion` of each Project.
+   - CLI: `krci env projects <deployment> <environment> -o json`.
+   - A Version that the developer names replaces them. `latest` is not a Version: write the name that the field holds.
+2. **Propose the start, then start it after the developer confirms.** The proposal names the Deployment, the Environment, the namespace, and each Project with its Version: one for each Project of the Deployment, no other.
+   - MCP: `krci_start_deploy` with `deployment`, `environment`, and `versions`. `customValues` only for a Project that the developer names. `dryRun` true shows the manifest and checks the Versions, not whether a deploy is running.
+   - CLI: `krci env deploy <deployment> <environment> --version <project>=<version> -o json`, one `--version` for each Project.
+   - `deploy_in_progress` names the Deploy run or Clean run that holds the Environment: report it, follow that run under the [wait rule](#wait-for-a-run) (CLI: `krci pipelinerun get <run> --wait`), and start nothing. When it ends, read step 1 again. Every Project at the requested Version: nothing is left to deploy. Report that run with its status and `portalUrl`, the state of each Project, and that your start did not run; do not guess who deployed the Versions. Otherwise propose the start again.
+   - `version_not_found`, `project_version_missing`, `project_not_in_deployment`: the message names the Project. Read step 1 again and ask the developer; do not retry.
+   - The list of the [Confirmation gate](#confirmation-gate): `krci_list_pipeline_runs` with `deployment`, `environment`, `type` `deploy`, or `krci pipelinerun list --deployment <deployment> --env <environment> --type deploy -o json`.
+3. **Follow the Deploy run** (see [Follow a run](#follow-a-run)). The request to verify is the request to wait: the CLI path uses `krci pipelinerun get <run> --wait`, which exits 0 only on `Succeeded`.
+4. **Verify a `Succeeded` run.** Read step 1 once. The deploy is good when every Project is `Healthy` and `Synced` and its `deployedVersion` equals the requested Version. A Project that is `Progressing` or `OutOfSync`: read once more after about 30 seconds, never in a loop. Report each Project that is not good with its `health`, `sync`, and `deployedVersion`.
+5. **On a failed run, give the failure cause** (see [Read the failure cause](#read-the-failure-cause)): the log first, then `operation` and `conditions` of the Projects of step 1, the sync error or the comparison error of Argo CD. A Project with `operation` `Succeeded`, no condition, and a `health` that is not `Healthy` fails inside the workload: report its state and the log, and give the user the `portalUrl` of the run for the pods and events. Start no second deploy without a new confirmation.
 
 ## Run a Pipeline
 
