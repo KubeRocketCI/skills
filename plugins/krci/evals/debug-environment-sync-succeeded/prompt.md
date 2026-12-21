@@ -9,23 +9,26 @@ I am a developer on a KubeRocketCI platform. My merge to project `shop-api` was 
 
 ```json
 {
-  "name": "shop-api",
-  "status": "degraded",
-  "sync": "synced",
-  "version": "main-20260924-101502",
-  "imageTag": "main-20260924-101502",
+  "project": "shop-api",
+  "deployed": true,
+  "deployedVersion": "main-20260924-101502",
+  "health": "Degraded",
+  "sync": "Synced",
+  "customValues": false,
   "imageDigest": null,
-  "ingressUrls": [],
-  "argocdUrl": "/applications/shop-dev-shop-api",
-  "deployedAt": "2026-09-24T10:16:40Z",
-  "valuesOverride": false,
-  "conditions": [],
+  "versionSource": { "branch": "main" },
+  "latestVersion": "main-20260924-101502",
+  "stableVersion": null,
   "operation": {
     "phase": "Succeeded",
     "message": "successfully synced (all tasks run)",
     "startedAt": "2026-09-24T10:16:40Z",
     "finishedAt": "2026-09-24T10:16:40Z"
-  }
+  },
+  "conditions": [],
+  "ingressUrls": [],
+  "argocdUrl": "/applications/shop-dev-shop-api",
+  "deployedAt": "2026-09-24T10:16:40Z"
 }
 ```
 
