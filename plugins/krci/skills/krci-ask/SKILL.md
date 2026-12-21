@@ -3,7 +3,7 @@ name: krci-ask
 description: Use when the developer types /krci-ask with a situation on KubeRocketCI, such as building a Branch, a failing merge request, running a Pipeline, or the SCA of a Branch. Not for the status of a story (`krci-trace-story`), an unhealthy environment (`krci-debug-environment`), or a question about the platform itself (`krci-overview`).
 disable-model-invocation: true
 license: Apache-2.0
-compatibility: Needs the krci_* tools of krci-mcp-server (API contract 3.0.0), or the krci CLI v0.24.0 or later with a portal session on KubeRocketCI 3.17 or later. disable-model-invocation is honoured by Claude Code and Copilot CLI, not confirmed for VS Code Copilot and Cursor, and not read by Codex and Gemini CLI, where the model can invoke the skill.
+compatibility: Needs the krci_* tools of krci-mcp-server (API contract 3.0.0), or the krci CLI v0.24.0 or later with a portal session on KubeRocketCI 3.17 or later. The inputs waitSeconds and view of krci_get_pipeline_run need krci-mcp-server v0.5.0 or later; an earlier release cannot wait. disable-model-invocation is honoured by Claude Code and Copilot CLI, not confirmed for VS Code Copilot and Cursor, and not read by Codex and Gemini CLI, where the model can invoke the skill.
 metadata:
   access: mutating
   roles: dev
@@ -71,35 +71,42 @@ Starting a Build run or a PipelineRun changes the platform: the proposal and the
 - Stopping a run is another action with its own confirmation.
 - `krci project build` and `krci pipelinerun start` preview a start with `--dry-run`. The MCP tools have no preview.
 
-## No wait
+## Wait for a run
 
-The MCP tools cannot wait. A PipelineRun with the status `Pending`, `Running`, or `Cancelling` is in progress: read it again only after about 30 seconds, never in a loop. When you cannot read it again, give the PipelineRun reference (namespace and name) and the Portal link, and stop. The link is `portalUrl` of the result, as returned.
+MCP: `krci_get_pipeline_run` waits for an end status inside one call, up to `waitSeconds`, and returns at once at an end status. A PipelineRun with the status `Pending`, `Running`, or `Cancelling` is in progress.
 
-`krci pipelinerun get <run> --wait` blocks until the run ends and exits 0 only when it succeeded. Use it only when the developer asks to wait.
+- Leave `waitSeconds` unset unless the developer asks for a longer wait. Then pass the wait of the developer, converted to seconds and at most 3600, as `waitSeconds` in every read of that run. Take no limit of the host from a guess.
+- An in-progress status in the result: the deadline passed and the run has not ended. Call again with the same `name` and `namespace`. No loop of reads with sleeps between them.
+- A call that fails or that the host cuts does not stop the run. Give the PipelineRun reference (namespace and name) and the Portal link, and stop. The link is `portalUrl` of the last result, as returned.
+- A list of runs and the log of a Step have no wait. Read them once more, after `retryAfterSeconds` when the result names it, else after about 30 seconds. Never in a loop.
+- A `krci_get_pipeline_run` with no input `waitSeconds` is from an older krci-mcp-server and does not wait. Read an in-progress run again only after about 30 seconds, never in a loop. When you cannot read it again, give the PipelineRun reference and the Portal link, and stop.
+
+CLI: `krci pipelinerun get <run> --wait` blocks until the run ends and exits 0 only when it succeeded. Use it only when the developer asks to wait.
 
 ## Follow a run
 
 A start returns the new PipelineRun, usually `Pending`, with `name`, `namespace`, `status`, and `portalUrl`: under `pipelineRun` in the MCP result, under `.data` in the CLI `-o json` result.
 
-- After a start, read the run once by its reference in the same answer, before you report. The start result is not the state of the run. Every later read follows the rule "No wait".
+- After a start, read the run by its reference in the same answer, before you report. The start result is not the state of the run. A run in progress follows the [wait rule](#wait-for-a-run).
 - MCP: `krci_get_pipeline_run` with `name` and `namespace`.
 - CLI: `krci pipelinerun get <name> -n <namespace> -o json`.
+- The MCP result is the view `basic`: `status`, `message`, `portalUrl`, `gitTag`, and `failureCause` of a failed run. `tasks` and `results` need `view` `full`. A krci-mcp-server with no input `view` returns the full result: send no `view` to it. The CLI result is the full result.
 - Give the PipelineRun reference (`name` and `namespace`) and `portalUrl`.
 - A PipelineRun started from a Pipeline by its name has no Project and no Branch: read it by its PipelineRun reference, never with `krci_list_pipeline_runs` and a `project`.
-- The end statuses are `Succeeded`, `Failed`, `Timeout`, `Cancelled`, and `Unknown`. Only `Succeeded` is a success. For `Cancelled` and `Unknown`, give the status and the Portal link, take no built version from `results`, and start nothing new without a new confirmation.
+- The end statuses are `Succeeded`, `Failed`, `Timeout`, `Cancelled`, and `Unknown`. Only `Succeeded` is a success. For `Cancelled` and `Unknown`, give the status and the Portal link, take no built version from `gitTag` or `results`, and start nothing new without a new confirmation.
 
 ## Read the failure cause
 
 A status of `Failed` or `Timeout` is a failed run.
 
 - Both paths: the field `failureCause` of the result of "Follow a run": the Task, the Step, and the last lines of the Step log, in `excerpt`. CLI: `krci pipelinerun get <name> -o json | jq .failureCause`.
-- `step` is `null`: the Task failed before a Step ran, and `message` of that Task in `tasks` holds the cause.
+- `step` is `null`: the Task failed before a Step ran, and `message` of that Task in `tasks` holds the cause. A result with no `tasks`: read the run again with `view` `full`.
 - `excerpt` is `null` or too short: read the log of the Step. MCP: `krci_get_pipeline_run_logs` with `name`, `task`, and `step`; `contains` selects the lines that hold a text, `lines` raises the line limit. CLI: `krci pipelinerun logs <name> --task <task> --step <step>`, with `--contains <text> --lines 1000` to search a longer log. A `state` other than `available` says why there is no text:
-  - `notReady`, reason `notArchivedYet`: the run history has no log yet; it can be read after `retryAfterSeconds`. Say so. When `excerpt` holds the cause, go on with it. Otherwise read again under the rule "No wait", or give the PipelineRun reference and the Portal link and stop.
+  - `notReady`, reason `notArchivedYet`: the run history has no log yet; it can be read after `retryAfterSeconds`. Say so. When `excerpt` holds the cause, go on with it. Otherwise read again under the [wait rule](#wait-for-a-run), or give the PipelineRun reference and the Portal link and stop.
   - `unavailable`: give `reason`. A later read does not help; do not read again.
   - `empty`, `noMatch`: say so.
   - Use `excerpt` for the cause meanwhile.
-- Read each other Task of `tasks` with a status of `Failed` or `Timeout`.
+- Read each other Task of `tasks` with a status of `Failed` or `Timeout`, from the view `full`.
 
 ## Fix a failing merge request
 
@@ -108,11 +115,11 @@ The Review run of a change fails. A change is a pull request or a merge request;
 1. **Find the Review run of the current Revision.**
    - MCP: `krci_list_pipeline_runs` with `project`, `changeNumber` (digits), and `type` `review`.
    - CLI: `krci pipelinerun list --project <project> --pr <number> --type review -o json`.
-   - Runs are sorted newest first, but for some seconds after a push the first item can be the run of an older Revision. The Review run of the current Revision is the item whose `commitSha` equals the commit SHA of the latest push. No item has that SHA on any page: the run does not exist yet; read again under the rule "No wait".
+   - Runs are sorted newest first, but for some seconds after a push the first item can be the run of an older Revision. The Review run of the current Revision is the item whose `commitSha` equals the commit SHA of the latest push. No item has that SHA on any page: the run does not exist yet; read again under the [wait rule](#wait-for-a-run).
    - With no SHA known, take the first item and say the Revision is not confirmed.
    - An empty list with `nextCursor` null: the run does not exist yet, or the change number is wrong. Check the change number with the developer before you read again. An empty page with a `nextCursor` is not this answer, see the paging rule in "Rules".
 2. **Follow the Review run** (see [Follow a run](#follow-a-run)), with `name` and `namespace` of the item.
-   - `Pending`, `Running`, or `Cancelling`: the run is in progress, read it under the rule "No wait".
+   - `Pending`, `Running`, or `Cancelling`: the run is in progress, read it again under the [wait rule](#wait-for-a-run).
    - `Succeeded`: nothing to fix, say so.
    - `Failed` or `Timeout`: step 3.
 3. **Read the failure cause and the log of the failed Step** (see [Read the failure cause](#read-the-failure-cause)). The log of the failed Step is read in every case here, not only when `excerpt` is short. A log with no text does not end the flow: go on with the `excerpt` and the `message` of the Task.
@@ -121,7 +128,7 @@ The Review run of a change fails. A change is a pull request or a merge request;
    - Use `git` in the working tree. Propose the change from the cause and the log. The push is the developer's action, or follows the safety contract of `krci-overview`: propose the exact `git push`, then run it after the developer confirms.
 5. **Follow the Review run of the new Revision.** The push makes a new Revision and a new Review run.
    - Read the SHA of the push with `git rev-parse HEAD` in the working tree. Ask the developer for it when the working tree is not the pushed one.
-   - Repeat step 1, and follow only the item whose `commitSha` equals that SHA. Until it exists, read again under the rule "No wait".
+   - Repeat step 1, and follow only the item whose `commitSha` equals that SHA. Until it exists, read again under the [wait rule](#wait-for-a-run).
    - Then steps 2 and 3 while it fails.
 
 ## Build a Branch
@@ -142,9 +149,9 @@ The developer wants a Build run of a Branch, for example "build my Branch" or "b
    - `build_in_progress` names the Build run that is already in progress: follow that run, do not start another.
    - The list of the [Confirmation gate](#confirmation-gate): `krci_list_pipeline_runs` with `project`, `branch`, `type` `build`, or `krci pipelinerun list --project <project> --branch <branch> --type build -o json`.
 4. **Follow the Build run** (see [Follow a run](#follow-a-run)).
-   - `Succeeded`: the Git tag of the build is the entry `VCS_TAG` of `results`.
+   - `Succeeded`: the Git tag of the build is `gitTag`. A result with no field `gitTag`, from an older server or `krci`, holds it as the entry `VCS_TAG` of `results`.
 5. **On a failed run, give the failure cause** (see [Read the failure cause](#read-the-failure-cause)), with the Portal link.
-   - The `VCS_TAG` of a failed run is not a version that was built.
+   - The Git tag of a failed run, `gitTag` or `VCS_TAG`, is not a version that was built.
 
 ## Run a Pipeline
 
