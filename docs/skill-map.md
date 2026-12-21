@@ -10,6 +10,7 @@ Planned names are proposals and change with the eval cases. A planned skill beco
 | all | dev | `krci-ask` | available | The router of the situations a developer types: the main flow from change to deploy, and the flow that fits, by the `krci_*` MCP tool or the `krci` command. Started by the user only. Flows: build a Branch, deploy a Version and verify it, run a Pipeline, fix a failing merge request, read the SCA of a Branch. |
 | plan | ba, po, pm, dev, qa | `krci-trace-story` | available | The implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it. |
 | code | dev | `krci-debug-review` | planned | Why the review run of a pull request failed, including code quality findings. |
+| build | dev | `krci-build-feature` | available | Build a Feature, one Git branch name across several Projects, in the order the developer gives: each Project after the Build run of the previous one succeeded at its commit and Git tag, and a new session continues from the first Project that is not built. |
 | build | dev | `krci-debug-build` | planned | Why a build run failed, and who owns the fix. |
 | build | devops | `krci-add-pipeline` | planned | How a custom pipeline is written and registered for a project. |
 | test | qa | `krci-check-gates` | planned | Which quality gates an environment has, their state, and which approval waits for whom. |

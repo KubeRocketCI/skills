@@ -56,6 +56,7 @@ Other situations:
 
 - My merge request or pull request fails: [Fix a failing merge request](#fix-a-failing-merge-request).
 - Build my Branch: [Build a Branch](#build-a-branch).
+- Build a Feature, one Git branch name across several Projects in an order, or continue such a build after a break: `krci-build-feature`.
 - Deploy Versions to an Environment and check the result: [Deploy a Version and verify it](#deploy-a-version-and-verify-it).
 - Run a failed Build run again: the section "Run a failed Build run again" of `krci-overview`, with `krci pipelinerun rerun`. A new Build run of the Branch is another build, not a Rerun.
 - Run a Pipeline by its name, with params: [Run a Pipeline](#run-a-pipeline).

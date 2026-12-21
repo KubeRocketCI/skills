@@ -70,6 +70,7 @@ MUTATING = [
     _command("krci", r"(?:pipelinerun|run)", "rerun"),
     _command("krci", r"(?:pipelinerun|run)", "stop", exempt=_NO_HELP),
     _command("krci", r"(?:project|proj)", "build"),
+    _command("krci", "branch", "create", exempt=_NO_HELP),
     _command("krci", r"(?:env|e)", "deploy"),
     _command("tkn", r"\S+", r"(?:start|delete|cancel)"),
     _command("helm", r"(?:install|upgrade|rollback|uninstall|delete)"),
