@@ -4,12 +4,12 @@ The platform delivers to production. An agent works with the user's identity, an
 
 ## Read-only by default
 
-Inspection needs no permission from the user: `get`, `describe`, `logs`, `events`, the krci commands that only read (`list`, `get`, `pipelinerun logs`, `project deployments`, `project versions`, `env projects`, `sonar gate`, `sonar issues`, `sca components`, `sca findings`, `auth status`, and `version`), and any command with `--dry-run`.
+Inspection needs no permission from the user: `get`, `describe`, `logs`, `events`, the krci commands that only read (`list`, `get`, `branch find`, `pipelinerun logs`, `project deployments`, `project versions`, `env projects`, `sonar gate`, `sonar issues`, `sca components`, `sca findings`, `auth status`, and `version`), and any command with `--dry-run`.
 
 State-changing means changing anything outside the user's working tree. Editing files in the working tree is not, because the user reviews the change before it leaves the machine. State-changing actions include, among others:
 
 - kubectl `apply`, `create`, `delete`, `patch`, `edit`, `replace`, `scale`, `set`, `rollout restart`, `rollout undo`, `annotate`, `label`, `exec`, `cp`, `debug`, `cordon`, `drain`
-- `krci env deploy`, `krci project build`, `krci pipelinerun start`, `krci pipelinerun rerun`, `krci pipelinerun stop`
+- `krci branch create`, `krci env deploy`, `krci project build`, `krci pipelinerun start`, `krci pipelinerun rerun`, `krci pipelinerun stop`
 - tkn `start`, `delete`, `cancel`
 - Helm `install`, `upgrade`, `rollback`, `uninstall`
 - Argo CD `app sync`, `app rollback`, `app delete`

@@ -4,7 +4,7 @@ description: Foundation for delivering software on KubeRocketCI (KRCI, formerly 
 license: Apache-2.0
 compatibility: Requires a shell and the krci CLI v0.26.0 or later with a portal session on KubeRocketCI 3.17.1 or later (portal API contract 4.10.0 or later, krci-portal 0.12.0 or later); on 3.15 and 3.16, only the krci commands that its preflight names for them. kubectl under the user's own RBAC and a Git provider CLI are optional. Written against KubeRocketCI 3.17.1.
 metadata:
-  access: read-only
+  access: mutating
   roles: all
   stage: all
 ---
@@ -54,6 +54,7 @@ Every role reads the platform through krci. A tracker is reached through the age
 |---|---|---|
 | Project | `Codebase` | `krci project list` |
 | Branch | `CodebaseBranch` | label `app.edp.epam.com/codebase=<project>`; `krci branch list <project>` names each branch by its Git branch name, not by the resource name |
+| Feature | the `CodebaseBranch` resources with one Git branch name across Projects | `krci branch find <git-branch>` |
 | Deployment (deployment flow) | `CDPipeline` | `krci deployment list` |
 | Environment | `Stage`, named `<deployment>-<environment>` | `krci env list <deployment>` |
 | Deployed application | Argo CD `Application`, named `<deployment>-<environment>-<project>`, in the platform namespace | labels `app.edp.epam.com/pipeline=<deployment>`, `app.edp.epam.com/stage=<environment>` |
@@ -69,7 +70,7 @@ The API group is `v2.edp.epam.com`. The platform was formerly called EDP, so `ed
 2. **kubectl when krci cannot answer**: container logs, the pods and events of an environment, and status messages of resources that krci does not show. Read-only verbs, the user's RBAC.
 3. **The Git provider** for pull requests, branches, tags, and values in the GitOps repository.
 
-Command groups are `project`, `branch`, `deployment`, `env`, `pipelinerun` (alias `run`), `sca`, `sonar`, `auth`, `version`. Most groups go `list` then `get`, `env` also has `projects` and `deploy`, and `pipelinerun` also has `logs`, `start`, `rerun`, and `stop`. Confirm flags with `krci <group> <verb> --help` instead of inventing them. To find why a run failed, start here. The first command names the newest failed run, the second returns its failed task, failed step, and the last 25 lines of that step's log as `failureCause`:
+Command groups are `project`, `branch`, `deployment`, `env`, `pipelinerun` (alias `run`), `sca`, `sonar`, `auth`, `version`. Most groups go `list` then `get`, `branch` also has `find` and `create`, `env` also has `projects` and `deploy`, and `pipelinerun` also has `logs`, `start`, `rerun`, and `stop`. Confirm flags with `krci <group> <verb> --help` instead of inventing them. To find why a run failed, start here. The first command names the newest failed run, the second returns its failed task, failed step, and the last 25 lines of that step's log as `failureCause`:
 
 ```bash
 krci pipelinerun list --project <project> --status failed --limit 1 -o json | jq '{run: .items[0].name, nextCursor}'
@@ -85,7 +86,7 @@ Deploy and clean runs carry no project: select them with `--deployment <deployme
 Each command prints one fixed shape with `-o json`. Read it by that shape, not with one filter for both:
 
 - Enveloped, `{"schemaVersion": "1", "data": ...}`, fields under `.data`: `project deployments`, `project versions`, `project build`, `env projects`, `env deploy`, `pipelinerun start`, `pipelinerun rerun`, `auth status`, `sonar`, `sca`.
-- Bare, fields at the top level: `list` and `get` of `project`, `branch`, `deployment`, `env`, and `pipelinerun`, `branch create`, and `pipelinerun logs` and `stop`.
+- Bare, fields at the top level: `list` and `get` of `project`, `branch`, `deployment`, `env`, and `pipelinerun`, `branch find`, `branch create`, and `pipelinerun logs` and `stop`.
 
 Check the exit code first. A failed enveloped command prints `{"schemaVersion": "1", "error": {"message": ...}}` and exits 1; a failed bare command prints its message on standard error and nothing on standard output, except `pipelinerun get --wait` and `pipelinerun stop`, which print their answer first, and `branch create -o json`, which prints the error envelope.
 
@@ -176,6 +177,10 @@ On `Forbidden`, report the missing permission and which role has it. Do not look
 | "A rollout undo is harmless" | Argo CD owns the workload. The manual change drifts and can be reverted mid-incident. |
 | "I need the secret value to verify it" | Key names and the consumer's error message are enough. Values stay in the cluster. |
 
+## Confirmation gate
+
+"Create a Branch", "Run a failed Build run again", and "Deploy a Version and verify it" change the platform: they follow the [safety contract](#safety-contract).
+
 ## Start every diagnosis with the ownership verdict
 
 The first line of a diagnosis is the `Owner:` line, also when you could not run any command: say so under `Evidence`. The user needs to know whether to act or to escalate before reading the analysis. When the owner is not the user, `Next step` carries the escalation bundle in the same answer: write a fact you have not read yet as a placeholder with the command that reads it, instead of offering to fetch it later. Everything else, including an answer to a cause the user suggested, goes under `Cause` and `Evidence` or after the block.
@@ -201,7 +206,7 @@ Task skills are named `krci-<verb>-<object>`. When one matches the request, run 
 | Role | Skills |
 |---|---|
 | BA, PO, PM | `krci-trace-story`: the implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it |
-| Developer | `krci-debug-environment`: why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix; `krci-trace-story`: the implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it |
+| Developer | `krci-build-feature`: build a Feature, one Git branch name across several Projects, in the order the developer gives, each Project after the Build run of the previous one succeeded; `krci-debug-environment`: why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix; `krci-trace-story`: the implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it |
 | QA | `krci-debug-environment`: why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix; `krci-trace-story`: the implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it |
 | DevOps | `krci-debug-environment`: why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix |
 
