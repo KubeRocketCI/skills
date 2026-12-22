@@ -1,9 +1,11 @@
-"""Tests for the command patterns in validate.py.
+"""Tests for the command patterns and the link check in validate.py.
 
 Usage: python -m unittest discover -s scripts
 """
 
+import tempfile
 import unittest
+from pathlib import Path
 
 import validate
 
@@ -138,6 +140,31 @@ class DescriptionTest(unittest.TestCase):
         long = "Use when " + "x" * validate.MAX_DESCRIPTION
         self.assertTrue(validate.description_problems("krci-ask", long))
         self.assertEqual(validate.description_problems(validate.ROUTER_SKILL, long), [])
+
+
+class AnchorTest(unittest.TestCase):
+    def test_heading_anchors(self):
+        text = "# One `two`: three\n\n## Same\n\n## Same\n\n```bash\n# a comment\n```\n\n### [Link](x.md) text\n"
+        self.assertEqual(validate.heading_anchors(text), {"one-two-three", "same", "same-1", "link-text"})
+
+    def test_broken_anchors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = Path(tmp) / "SKILL.md"
+            skill.write_text("# Skill\n\n## Wait for a run\n")
+            page = Path(tmp) / "page.md"
+            page.write_text("# Page\n")
+            links = {
+                "[a](SKILL.md#wait-for-a-run)": [],
+                "[a](#page)": [],
+                "[a](SKILL.md)": [],
+                "[a](https://example.com/x.md#none)": [],
+                "[a](missing.md#none)": [],
+                "[a](SKILL.md#none)": ["SKILL.md#none"],
+                "[a](#none)": ["#none"],
+            }
+            for text, want in links.items():
+                with self.subTest(text):
+                    self.assertEqual(validate.broken_anchors(page, text), want)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ Platform vocabulary, preflight, and the safety contract come from `krci-overview
 2. No `krci_*` tool: the CLI path. Run the preflight of `krci-overview` before the first `krci` command. This skill needs `krci` v0.26.0 or later: with `krci version` below it, ask the developer to update `krci` first.
 3. Neither is available: say so, and stop. Do not reach the same data with kubectl. The MCP server is in the README of [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), the CLI in [install krci](https://docs.kuberocketci.io/docs/operator-guide/advanced-installation/krci-cli), and the user runs `krci auth login --portal-url <portal-url>`.
 
-Before you name a tool or a flag in an answer, read its description: the tool list of the host, or `krci <group> <verb> --help`.
+The commands below are verified against krci v0.26.0. Run `krci <group> <verb> --help` only for a flag that is not here or after a usage error. Read the description of a `krci_*` tool in the tool list of the host before you name it.
 
 | Step | MCP tool | `krci` command |
 |---|---|---|

@@ -204,7 +204,7 @@ Two more rules complete the gate: secret values never appear in output, and work
 | Mutating skills have a `Confirmation gate` section | Every change passes the gate above | `validate.py` |
 | No fenced block or script prints secret values | Secrets stay in the cluster | `validate.py` |
 | Task skills name `krci-overview` | A skill installed alone still tells the agent where vocabulary and the safety contract are | `validate.py` |
-| Body at most 500 lines, `references/` one level deep, links stay inside the skill | The body loads in full, and installers copy one skill at a time | `validate.py` |
+| Body at most 500 lines, `references/` one level deep, links stay inside the skill and name an existing heading | The body loads in full, and installers copy one skill at a time | `validate.py` |
 | Agents preload skills and hold no knowledge | Knowledge in an agent prompt reaches one host only | `validate.py` |
 | The router and the README table mention every skill, every skill has an eval case named after it | No skill is unreachable, undocumented, or untested | `validate.py` |
 | Bundles install from the marketplace root, include the router, and carry the plugin version | A bundle loads, and it refreshes with the plugin | `validate.py` |

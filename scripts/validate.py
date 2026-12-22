@@ -47,7 +47,8 @@ MAX_COMPATIBILITY = 500
 MAX_AGENT_LINES = 40
 
 FENCE_RE = re.compile(r"^```[^\n]*\n(.*?)^```", re.S | re.M)
-LINK_RE = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
+LINK_RE = re.compile(r"\]\(([^)#\s]*)(?:#([^)]*))?\)")
+HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.M)
 
 # Global flags between a tool and its subcommand, with or without a value: `kubectl -n prod --context c delete`.
 _FLAGS = r"(?:-{1,2}[\w.-]+(?:=\S+)?\s+(?:(?!-)\S+\s+)?)*"
@@ -265,9 +266,37 @@ def check_marketplaces(plugins: dict[str, Plugin]) -> None:
             fail(CODEX_MARKETPLACE, f"plugin '{name}' is listed but plugins/{name}/ does not exist")
 
 
+def heading_anchors(text: str) -> set[str]:
+    """Anchors that GitHub gives the headings of a Markdown text."""
+    anchors: set[str] = set()
+    for heading in HEADING_RE.findall(FENCE_RE.sub("", text)):
+        title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+        slug = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+        anchor, count = slug, 0
+        while anchor in anchors:
+            count += 1
+            anchor = f"{slug}-{count}"
+        anchors.add(anchor)
+    return anchors
+
+
+def broken_anchors(path: Path, text: str) -> list[str]:
+    """Links to a heading that the Markdown target does not have. A missing target is not reported here."""
+    broken = []
+    for target, anchor in LINK_RE.findall(text):
+        if not anchor or re.match(r"^[a-z][a-z0-9+.-]*:", target):
+            continue
+        file = path.parent / target if target else path
+        if file.suffix == ".md" and file.is_file() and anchor not in heading_anchors(read_text(file)):
+            broken.append(f"{target}#{anchor}")
+    return broken
+
+
 def check_links(path: Path, text: str, skill_dir: Path) -> None:
-    for target in LINK_RE.findall(text):
-        if re.match(r"^[a-z][a-z0-9+.-]*:", target):
+    for link in broken_anchors(path, text):
+        fail(path, f"link to a missing heading: {link}")
+    for target, _ in LINK_RE.findall(text):
+        if not target or re.match(r"^[a-z][a-z0-9+.-]*:", target):
             continue
         resolved = (path.parent / target).resolve()
         if not resolved.exists():
