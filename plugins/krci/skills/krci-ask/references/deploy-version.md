@@ -1,0 +1,17 @@
+# Deploy a Version and verify it
+
+The developer wants a Version of each Project on an Environment, for example "deploy the Latest of each Project to dev", and to know whether it worked. The tools `krci_list_environment_projects` and `krci_start_deploy` need krci-mcp-server v0.5.0 or later.
+
+1. **Read the Versions.**
+   - MCP: `krci_list_environment_projects` with `deployment` and `environment`: `latestVersion`, `stableVersion`, and `deployedVersion` of each Project.
+   - CLI: `krci env projects <deployment> <environment> -o json`.
+   - A Version that the developer names replaces them. `latest` is not a Version: write the name that the field holds.
+2. **Propose the start, then start it after the developer confirms.** The proposal names the Deployment, the Environment, the namespace, and each Project with its Version: one for each Project of the Deployment, no other.
+   - MCP: `krci_start_deploy` with `deployment`, `environment`, and `versions`. `customValues` only for a Project that the developer names. `dryRun` true shows the manifest and checks the Versions, not whether a deploy is running.
+   - CLI: `krci env deploy <deployment> <environment> --version <project>=<version> -o json`, one `--version` for each Project.
+   - `deploy_in_progress` names the Deploy run or Clean run that holds the Environment: report it, follow that run under the [wait rule](../SKILL.md#wait-for-a-run) (CLI: `krci pipelinerun get <run> --wait`), and start nothing. When it ends, read step 1 again. Every Project at the requested Version: nothing is left to deploy. Report that run with its status and `portalUrl`, the state of each Project, and that your start did not run; do not guess who deployed the Versions. Otherwise propose the start again.
+   - `version_not_found`, `project_version_missing`, `project_not_in_deployment`: the message names the Project. Read step 1 again and ask the developer; do not retry.
+   - The list of the [Confirmation gate](../SKILL.md#confirmation-gate): `krci_list_pipeline_runs` with `deployment`, `environment`, `type` `deploy`, or `krci pipelinerun list --deployment <deployment> --env <environment> --type deploy -o json`.
+3. **Follow the Deploy run** (see [Follow a run](../SKILL.md#follow-a-run)). The request to verify is the request to wait: the CLI path uses `krci pipelinerun get <run> --wait`, which exits 0 only on `Succeeded`. A `manual` entry in `qualityGates` of `krci env get` pauses the run only when its `deployPipeline` has an approval task: `deploy` has none, `deploy-with-promote-approval` and `deploy-diff-approve` have one.
+4. **Verify a `Succeeded` run.** Read step 1 once. The deploy is good when every Project is `Healthy` and `Synced` and its `deployedVersion` equals the requested Version. A Project that is `Progressing` or `OutOfSync`: read once more after about 30 seconds, never in a loop. Report each Project that is not good with its `health`, `sync`, and `deployedVersion`.
+5. **On a failed run, give the failure cause** (see [Read the failure cause](../SKILL.md#read-the-failure-cause)): the log first, then `operation` and `conditions` of the Projects of step 1, the sync error or the comparison error of Argo CD. A Project with `operation` `Succeeded`, no condition, and a `health` that is not `Healthy` fails inside the workload: report its state and the log, and give the user the `portalUrl` of the run for the pods and events. Start no second deploy without a new confirmation.

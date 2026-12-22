@@ -17,7 +17,7 @@ Markdown lint runs with `npx --yes markdownlint-cli '**/*.md'`. Evals and manife
 2. Copy a template to `plugins/krci/skills/<name>/SKILL.md`: `templates/SKILL.diagnostic.md` for a skill that reads state and ends with a verdict, `templates/SKILL.procedure.md` for a skill that produces an artifact or walks through steps. Set `metadata.access`, `metadata.roles`, and `metadata.stage`.
 3. Write eval cases in `plugins/krci/evals/<skill-without-krci>-<trap>/` and run them without the skill. Keep the failures, they are what the skill has to teach.
 4. Write the skill against those failures. Check every command, flag, field, and label against the source or a real platform.
-5. Mention the skill in `krci-overview` (section "Related skills", under its roles), in the README table (under its stage), and in `docs/skill-map.md`.
+5. Mention the skill in `krci-overview` (section "Related skills"), in the README table (under its stage), and in `docs/skill-map.md`.
 6. If a role bundle exists for one of its roles, add the skill to that bundle in `.claude-plugin/marketplace.json`.
 7. Raise the plugin version in all three manifests and in its bundles (not needed for a change that touches only `evals/`): patch for fixes, minor for new skills or changed behavior, major for breaking changes.
 
