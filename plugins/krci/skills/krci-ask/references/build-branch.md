@@ -10,7 +10,7 @@ The developer wants a Build run of a Branch, for example "build my Branch" or "b
    - MCP: `krci_get_branch` with `project` and `branch`.
    - CLI: `krci branch get <project> <branch> -o json | jq '{status, message, available, stale}'`.
    - `available` false: give `message`, do not start. A start fails with `branch_not_ready` or `branch_stale`. Start only when a later read gives `available` true. `branch_not_found` and `branch_ambiguous` are answers about the Branch name.
-3. **Propose the start, then start it after the developer confirms.**
+3. **Propose the start, then start it after the developer confirms.** The proposal names the Project, the Branch with its `status`, `available`, and `stale` of step 2, and the effect: a new Build run starts.
    - MCP: `krci_start_build` with `project` and `branch`.
    - CLI: `krci project build <project> --branch <branch> -o json`. Without `--branch`, the CLI builds the default Branch.
    - `build_in_progress` names the Build run that is already in progress: follow that run, do not start another.

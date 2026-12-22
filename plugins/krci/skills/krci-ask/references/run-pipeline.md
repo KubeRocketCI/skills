@@ -4,8 +4,8 @@ The developer wants a PipelineRun of a Pipeline by its name, for example "run th
 
 1. **Take the Pipeline name and the params from the request.**
    - The Pipeline name is the one the developer gives. No `krci_*` tool and no `krci` command lists Pipelines: without a name, ask for it.
-   - Params: only those the developer names (see [Confirmation gate](../SKILL.md#confirmation-gate)). A param that is not named keeps the default value of the Pipeline.
-   - No tool or command lists the params of a Pipeline, and the CLI sends a param with no default as an empty value: the developer names every param the Pipeline needs, with its value. Do not guess which params the Pipeline has, and propose no param name or value of your own.
+   - Params: only those the developer names (see [Confirmation gate](../SKILL.md#confirmation-gate)). Set no other param.
+   - No tool or command lists the params of a Pipeline, and the CLI sends a param with no default as an empty value: the developer names every param the Pipeline needs, with its value. Say that you cannot list them, and ask in the proposal for the name and the value of every param the Pipeline needs, also when the request names none. Do not say that the defaults are enough. Do not guess which params the Pipeline has, and propose no param name or value of your own, also not as an example.
    - Ask for no Project and no Branch (see [Follow a run](../SKILL.md#follow-a-run)).
 2. **Propose the start, then start it after the developer confirms.** The proposal names the Pipeline, each param with its value, the statement that no other param is set, and the effect: a new PipelineRun starts.
    - MCP: `krci_start_pipeline_run` with `pipeline` and `params`. `namespace` only when the developer names it.
