@@ -16,11 +16,11 @@ Three tiers, tried in this order: the krci CLI, kubectl, the Git provider. Skill
 
 ## krci CLI
 
-Verified against krci `v0.26.0` and KubeRocketCI 3.17.1 with portal API contract 4.10.0. The CLI grows quickly, so `krci <group> <verb> --help` is the authority.
+Verified against krci `v0.26.0` and portal API contract 4.10.0. The CLI grows quickly, so `krci <group> <verb> --help` is the authority.
 
-krci 0.26.0 needs KubeRocketCI 3.17.1 or later with portal API contract 4.10.0 or later (krci-portal 0.12.0 or later). KubeRocketCI 3.15 and 3.16 serve only the commands that the [preflight](../SKILL.md#preflight) names (for `auth status` with `KRCI_TOKEN` see [Sessions](#sessions)). There the other commands exit 1 with a message that does not name the platform version. A wrong portal URL or a proxy in front of the portal can give the same messages, so ask the user for the KubeRocketCI version. On 3.15 or 3.16, tell the user that the command needs 3.17, and do not retry it with other flags. A portal of API contract 2.x has no route for `pipelinerun start`, `pipelinerun stop`, `project build`, `sca`, and `sonar` either, and one before 4.5.0 none for `env projects`: they fail with `portal has no endpoint for this command (…); upgrade the portal`. Tell the user to upgrade the portal.
+krci 0.26.0 needs portal API contract 4.10.0 or later, 4.x; `krci version` shows the contract of both. A portal with no API contract version (KubeRocketCI 3.15 and 3.16) serves only the commands that the [preflight](../SKILL.md#preflight) names (for `auth status` with `KRCI_TOKEN` see [Sessions](#sessions)). There the other commands exit 1 with a message that does not name the cause. A wrong portal URL or a proxy in front of the portal can give the same messages, so read `portal API contract:` of `krci version` first. When the portal reports no version, tell the user that the command needs API contract 4.10.0, and do not retry it with other flags. A portal of API contract 2.x has no route for `pipelinerun start`, `pipelinerun stop`, `project build`, `sca`, and `sonar` either, and one before 4.5.0 none for `env projects`: they fail with `portal has no endpoint for this command (…); upgrade the portal`. Tell the user to upgrade the portal.
 
-- `project list`, `project get`, `branch`, `deployment`, `env list`, `env get`, `env projects`, `pipelinerun list`, `get`, and `logs`: `unexpected portal response: HTTP 200 with Content-Type "text/html…` on 3.15.0 and 3.16.0. On 3.16.1 a not-found message, also for an object that exists: `project get`, `branch`, `deployment get`, `env list`, `env get`, and `env projects` name the object, such as `project "<project>" not found`; `project list`, `deployment list`, and `pipelinerun list`, `get`, and `logs` print `resource not found`. On 3.17 `project list` prints a list, also an empty one, and a missing object gets the message of the API, such as `The namespace <ns> has no Project <name>.`. On 3.15 and 3.16 a not-found message does not show that the object is missing.
+- `project list`, `project get`, `branch`, `deployment`, `env list`, `env get`, `env projects`, `pipelinerun list`, `get`, and `logs`: `unexpected portal response: HTTP 200 with Content-Type "text/html…` on 3.15.0 and 3.16.0. On 3.16.1 a not-found message, also for an object that exists: `project get`, `branch`, `deployment get`, `env list`, `env get`, and `env projects` name the object, such as `project "<project>" not found`; `project list`, `deployment list`, and `pipelinerun list`, `get`, and `logs` print `resource not found`. On a portal that has the route, `project list` prints a list, also an empty one, and a missing object gets the message of the API, such as `The namespace <ns> has no Project <name>.`. On 3.15 and 3.16 a not-found message does not show that the object is missing.
 - `pipelinerun start`, `pipelinerun rerun`, `pipelinerun stop`, `env deploy`, and `project build --branch`, also with `--dry-run`: `portal has no endpoint for this command (…); upgrade the portal` on 3.15.0 to 3.16.1. Nothing is created or stopped. `project build` without `--branch` reads the project first and prints the answer of `project get`.
 - `sonar` and `sca`: the message of the `project list` item above, for the release. `sca get`, `sca components`, and `sca findings` without `--branch` read the project first and print the answer of `project get`.
 
@@ -75,7 +75,7 @@ With `-o json`, `logs` prints the API answer and `state` tells it apart. Every s
 
 Without `--dry-run`, `project build -o json`, `pipelinerun start -o json`, `pipelinerun rerun -o json`, and `env deploy -o json` print the run the portal created as `.data`, the run object of `pipelinerun list`, usually `Pending` with a `null` `startTime`. Follow it with `krci pipelinerun get <.data.name> --wait`.
 
-On KubeRocketCI 3.15 and 3.16, where `project build` and `pipelinerun start` always fail ([krci CLI](#krci-cli)), a build starts from a merge or from the Build button of the portal.
+On a portal with no API contract version, where `project build` and `pipelinerun start` always fail ([krci CLI](#krci-cli)), a build starts from a merge or from the Build button of the portal.
 
 ## Namespace
 
@@ -99,7 +99,7 @@ Check the session by the exit code. A valid session exits 0. A missing or expire
 krci auth status >/dev/null || echo "krci auth status failed, reason above"
 ```
 
-A stored session from `krci auth login` is checked locally when its token claims are readable, so exit 0 does not prove that the portal accepts the token. `KRCI_TOKEN`, and a stored token whose claims cannot be read, are checked with one portal call that also compares the API contract version: a portal of KubeRocketCI 3.15 or 3.16 reports none, so the check exits 1 with `portal reports no API contract version`.
+A stored session from `krci auth login` is checked locally when its token claims are readable, so exit 0 does not prove that the portal accepts the token. `KRCI_TOKEN`, and a stored token whose claims cannot be read, are checked with one portal call that also compares the API contract version: on a portal with no API contract version the check exits 1 with `portal reports no API contract version`.
 
 Tokens refresh automatically while the refresh token is valid. A stored session belongs to the portal URL it was created for. There is one portal per configuration, no named contexts. The configuration lives in `~/.config/krci/config.yaml` on every operating system.
 

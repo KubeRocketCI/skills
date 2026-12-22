@@ -197,7 +197,7 @@ Two more rules complete the gate: secret values never appear in output, and work
 | `name` equals the directory and starts with `krci-` | Hosts that install skills without the plugin namespace put every skill into one folder. The prefix keeps names unique there and says KubeRocketCI before the description is read | `validate.py` |
 | After the prefix, a task skill name reads `<verb>-<object>`, one skill per user intent; the routers `krci-overview` and `krci-ask` are the exception ([ADR 0001](adr/0001-router-skills.md)) | Skills split by intent, not by resource, keep their descriptions from overlapping | review |
 | `description` says when to use the skill, at most 400 characters (`krci-overview` 1024), no procedure summary | It is the routing surface and stays in every session. A host that finds the steps there may skip the body | `validate.py`, review |
-| `compatibility` names required tools, the krci version, and the platform version | The user learns what is missing before the skill fails | `validate.py` |
+| `compatibility` names required tools, the krci version, and the Portal API contract | The user learns what is missing before the skill fails | `validate.py` |
 | `metadata.access` is `read-only` or `mutating`: `mutating` changes state outside the working tree | Makes the safety level visible and lintable | `validate.py`, review |
 | `metadata.roles` and `metadata.stage` use the fixed values | Skills can be grouped, bundled, and found per role | `validate.py` |
 | Read-only skills have no state-changing command in a fenced block or a script | The default cannot erode silently | `validate.py` |
