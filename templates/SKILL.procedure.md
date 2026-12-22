@@ -2,7 +2,7 @@
 name: krci-verb-object
 description: <What the skill produces, one clause>. Use when <triggers, in the words users type>. Not for <neighboring intent> (use <sibling-skill>).
 license: Apache-2.0
-compatibility: <Required tools, or "No tools required" for a skill that only writes files>. <Optional tools>. Written against KubeRocketCI <version>.
+compatibility: <Required tools, or "No tools required" for a skill that only writes files>. <Optional tools>. <Portal API contract, when the skill reads the platform>.
 metadata:
   access: read-only
   roles: <comma-separated: ba, po, pm, dev, qa, devops, or all>

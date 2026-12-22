@@ -2,7 +2,7 @@
 name: krci-build-feature
 description: Build a Feature, the Branches with one Git branch name across several Projects, in the order the developer gives, each next Project after the Build run of the previous one succeeded. Use when a developer wants to build one Git branch in several Projects in order, or to continue such a build after a break. Not for one Branch of one Project (`krci-ask`).
 license: Apache-2.0
-compatibility: Needs the krci_* tools of krci-mcp-server v0.5.0 or later (krci_find_branches, krci_start_build, and krci_get_pipeline_run with waitSeconds), or the krci CLI v0.26.0 or later (branch find, project build, pipelinerun get --wait), with a portal session on KubeRocketCI 3.17.1 or later (portal API contract 4.10.0 or later, krci-portal 0.12.0 or later). Written against KubeRocketCI 3.17.1.
+compatibility: Needs the krci_* tools of krci-mcp-server v0.5.0 or later (krci_find_branches, krci_start_build, and krci_get_pipeline_run with waitSeconds), or the krci CLI v0.26.0 or later (branch find, project build, pipelinerun get --wait), with a session on a Portal of API contract 4.10.0 or later, 4.x.
 metadata:
   access: mutating
   roles: dev
@@ -23,7 +23,7 @@ Platform vocabulary, preflight, and the safety contract come from `krci-overview
 
 ## Choose the path
 
-1. The `krci_*` tools are in the session: the MCP path. A host can prefix the tool names.
+1. The `krci_*` tools are in the session: the MCP path. A host can prefix the tool names. A call with the reason `api_version_mismatch` made no request: give the developer the action that its message names, and stop.
 2. No `krci_*` tool: the CLI path. Run the preflight of `krci-overview` before the first `krci` command. This skill needs `krci` v0.26.0 or later: with `krci version` below it, ask the developer to update `krci` first.
 3. Neither is available: say so, and stop. Do not reach the same data with kubectl. The MCP server is in the README of [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), the CLI in [install krci](https://docs.kuberocketci.io/docs/operator-guide/advanced-installation/krci-cli), and the user runs `krci auth login --portal-url <portal-url>`.
 

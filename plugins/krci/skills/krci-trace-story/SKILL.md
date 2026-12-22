@@ -2,7 +2,7 @@
 name: krci-trace-story
 description: The implementation status of a story by its tracker key, per project — whether it merged, its first version, and which environments run it. Use when asked about the status or progress of a story or ticket key, which version contains it, or its deployment. Not for why an environment itself is unhealthy or empty, which `krci-debug-environment` covers.
 license: Apache-2.0
-compatibility: Requires the krci CLI v0.26.0 or later with a portal session on KubeRocketCI 3.17.1 or later (portal API contract 4.10.0 or later), on 3.15 and 3.16 for `krci project deployments` only, and git with read access to the project repositories. A tracker integration is optional. Written against KubeRocketCI 3.17.1.
+compatibility: Requires the krci CLI v0.26.0 or later with a session on a Portal of API contract 4.10.0 or later, 4.x (on a Portal with no API contract version, `krci project deployments` only), and git with read access to the project repositories. A tracker integration is optional.
 metadata:
   access: read-only
   roles: ba, po, pm, dev, qa
@@ -15,7 +15,7 @@ At the end you know, per project a story touched: whether its commit merged, the
 
 Platform vocabulary and the safety contract come from `krci-overview`. Run its preflight before the first krci call.
 
-On KubeRocketCI 3.15 and 3.16, of the krci commands below only `project deployments` works, see `krci-overview`'s preflight. Take the project names and repositories from the user in place of `project list`, the default branch from the clone (`git symbolic-ref refs/remotes/origin/HEAD`), the promotion order from the rows of step 6, and the build of a merge from the portal, and tell the user that `project list`, `deployment get`, and `pipelinerun` need 3.17.
+On a Portal with no API contract version, of the krci commands below only `project deployments` works, see `krci-overview`'s preflight. Take the project names and repositories from the user in place of `project list`, the default branch from the clone (`git symbolic-ref refs/remotes/origin/HEAD`), the promotion order from the rows of step 6, and the build of a merge from the portal, and tell the user that `project list`, `deployment get`, and `pipelinerun` need API contract 4.10.0.
 
 ## Inputs
 

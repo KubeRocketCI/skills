@@ -3,7 +3,7 @@ name: krci-ask
 description: Use when the developer types /krci-ask with a situation on KubeRocketCI, such as building a Branch, a failing merge request, running a Pipeline, deploying Versions to an Environment, or the SCA of a Branch. Not for the status of a story (`krci-trace-story`), an unhealthy environment (`krci-debug-environment`), or a question about the platform itself (`krci-overview`).
 disable-model-invocation: true
 license: Apache-2.0
-compatibility: Needs the krci_* tools of krci-mcp-server (API contract 3.0.0; 4.10.0 for the deploy tools), or the krci CLI v0.26.0 or later with a portal session on KubeRocketCI 3.17.1 or later. The inputs waitSeconds and view of krci_get_pipeline_run need krci-mcp-server v0.5.0 or later; an earlier release cannot wait. disable-model-invocation is honoured by Claude Code and Copilot CLI, not confirmed for VS Code Copilot and Cursor, and not read by Codex and Gemini CLI, where the model can invoke the skill.
+compatibility: Needs the krci_* tools of krci-mcp-server v0.5.0 or later, or the krci CLI v0.26.0 or later with a portal session; both need a Portal of API contract 4.10.0 or later, 4.x. disable-model-invocation is honoured by Claude Code and Copilot CLI, not confirmed for VS Code Copilot and Cursor, and not read by Codex and Gemini CLI, where the model can invoke the skill.
 metadata:
   access: mutating
   roles: dev
@@ -32,7 +32,7 @@ Platform vocabulary, preflight, and the safety contract come from `krci-overview
    - MCP server: the README of [krci-mcp-server](https://github.com/KubeRocketCI/krci-mcp-server), or the dialog "Connect an AI assistant" of the Portal. The token comes from the dialog button "Copy Token", into `KRCI_TOKEN` of the shell that starts the host. Never ask for a token in the chat.
    - CLI: [install krci](https://docs.kuberocketci.io/docs/operator-guide/advanced-installation/krci-cli), then the user runs `krci auth login --portal-url <portal-url>`.
 
-An MCP error with the reason `unauthenticated` is an expired token: Copy Token, set `KRCI_TOKEN`, restart the host. `api_version_mismatch`: the message names the action. Give it to the developer: update the Portal when its API contract is older than 3.0.0 or has no version, update the MCP server when the Portal's major version is newer.
+An MCP error with the reason `unauthenticated` is an expired token: Copy Token, set `KRCI_TOKEN`, restart the host. `api_version_mismatch`: the message names the action. Give it to the developer: update the Portal when its API contract is older than 4.10.0 or has no version, update the MCP server when the Portal's major version is newer.
 
 ## Main flow
 
