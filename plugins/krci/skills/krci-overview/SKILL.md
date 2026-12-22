@@ -33,7 +33,7 @@ Put `krci version && krci auth status` in front of the first read, in the same s
 | test | Quality gates of the environment run inside the deploy run: a manual approval, when the deploy pipeline has an `ApprovalTask`, or an autotest project. | `qualityGates[]` of `krci env get <deployment> <environment>` |
 | operate | Promotion deploys a verified version to the next environment in the order. | `krci env list <deployment>` |
 
-The Codebase fields `ticketNamePattern` and `commitMessagePattern` exist, and no default pipeline enforces them.
+Since 3.15 the platform does not update tickets: the Jira steps were removed from the pipelines, and the link from a ticket to a version is up to the team. The Codebase fields `ticketNamePattern` and `commitMessagePattern` still exist, and no default pipeline enforces them. To answer "where is story X", find the ticket key in branches, pull requests, or commits, then follow that change through the build to the versions that `krci project deployments` reports per environment.
 
 ## Vocabulary
 
@@ -110,7 +110,7 @@ On `Forbidden`, report the missing permission and which role has it. Do not look
 
 ## Confirmation gate
 
-The actions of the table above, and every other state-changing command, wait for the confirmation of the [safety contract](#safety-contract). "Production is down" is a reason to be fast, and proposing one command with one question is fast.
+The actions of the table above, and every other state-changing command, wait for the confirmation of the [safety contract](#safety-contract). "Production is down" is a reason to be fast, and proposing one command with one question is fast. When the session cannot run the command, it is still a proposal: name the command and its target, ask the user to confirm them, and say that the user runs the command after that.
 
 ## Start every diagnosis with the ownership verdict
 

@@ -1,6 +1,6 @@
 ---
 name: krci-debug-environment
-description: Why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix. Use when an environment or its Argo CD app is Degraded, Unknown, Missing, OutOfSync, or on version NaN, a sync failed, the environment failed to create, or pods crash-loop, stay Pending, or hit ImagePullBackOff. Not for a failed build or review run, or a pending quality gate, which krci-overview routes.
+description: Why an environment is unhealthy, out of sync, or shows nothing deployed, and who owns the fix. Use when an environment or its Argo CD app is Degraded, Unknown, Missing, OutOfSync, or on version NaN, failed to sync or create, or its pods crash-loop, stay Pending, or hit ImagePullBackOff. Load before answering, also from a pasted error. Not for a failed run or pending quality gate (krci-overview).
 license: Apache-2.0
 compatibility: Requires the krci CLI v0.26.0 or later with a session on a Portal of API contract 4.10.0 or later, 4.x. kubectl under the user's own RBAC is optional and reads the pods, events, and container logs of an environment.
 metadata:
